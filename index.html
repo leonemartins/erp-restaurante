@@ -1635,7 +1635,7 @@ async function renderHR(app){
    '<div class="notice">Escala: 1 = Muito abaixo · 2 = Abaixo · 3 = Atende · 4 = Acima · 5 = Excelente. Classificação: Excelente (4,50–5,00); Bom (3,80–4,49); Atenção (3,00–3,79); Plano de ação (abaixo de 3,00).</div>';
   if(r.error) body='<div class="notice red">Não foi possível carregar as avaliações diárias: '+safe(r.error.message)+'</div>'+body;
   const canReview=['admin','manager'].includes(currentRole);
-  if(!canReview) body=body.replace(/<form id="hrForm">[\\s\\S]*?<\\/form>/,'<div class="notice">Apenas administradores e gerentes podem registrar avaliações.</div>');
+  if(!canReview) body=body.replace(/<form id="hrForm">[\s\S]*?<\/form>/,'<div class="notice">Apenas administradores e gerentes podem registrar avaliações.</div>');
   if(canReview) bindInsert('employee_daily_evaluations',p=>{
    const values=criteria.map(([k])=>p[k]===''?null:Number(p[k]));
    if(values.every(v=>v===null)) throw new Error('Informe pelo menos uma nota nos critérios.');
