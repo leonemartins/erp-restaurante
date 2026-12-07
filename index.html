@@ -1545,7 +1545,7 @@ async function renderQualityReports(app){
 }
 
 async function renderHR(app){
- const tabs=[['overview','Painel RH'],['employees','Colaboradores'],['positions','Cargos'],['schedules','Jornadas'],['assignments','Escalas'],['timeclock','Ponto'],['occurrences','Ocorrências'],['leaves','Afastamentos'],['overtime','Horas extras'],['contracts','Contratos'],['reviews','Avaliações']];
+ const tabs=[['overview','Painel RH'],['employees','Colaboradores'],['positions','Cargos'],['schedules','Jornadas'],['assignments','Escalas'],['timeclock','Ponto'],['occurrences','Ocorrências'],['leaves','Afastamentos'],['overtime','Horas extras'],['contracts','Contratos'],['daily-evaluations','Avaliações diárias'],['reviews','Avaliações gerais']];
  let tab=window.gpHRTab||'overview';
  const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('pt-BR'):'—';
  const fmtDateTime=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
@@ -1621,6 +1621,29 @@ async function renderHR(app){
   const r=await load('employee_contracts','*,employees(full_name)');
   body=formCard('Cadastrar contrato',[field('employee_id','Colaborador','',true,emps.map(x=>[x.id,x.full_name])),field('contract_type','Tipo de contrato','',true,[['indefinite','Prazo indeterminado'],['fixed_term','Prazo determinado'],['temporary','Temporário'],['intermittent','Intermitente'],['apprentice','Aprendiz'],['internship','Estágio'],['other','Outro']]),field('start_date','Início','date',true),field('end_date','Término','date'),field('probation_end_date','Fim da experiência','date'),field('weekly_hours','Horas semanais','number'),field('status','Situação','',true,[['active','Ativo'],['ended','Encerrado'],['suspended','Suspenso']]),field('notes','Observações')])+'<div class="card section"><h3>Contratos</h3>'+tableRows(['Colaborador','Tipo','Início','Fim','Status'],(r.data||[]).map(x=>'<tr><td>'+safe(x.employees?.full_name||'—')+'</td><td>'+safe(x.contract_type)+'</td><td>'+fmtDate(x.start_date)+'</td><td>'+fmtDate(x.end_date)+'</td><td>'+safe(x.status)+'</td></tr>').join(''))+'</div>';
   bindInsert('employee_contracts',p=>({company_id:companyId,unit_id:unitId,employee_id:p.employee_id,contract_type:p.contract_type,start_date:p.start_date,end_date:p.end_date||null,probation_end_date:p.probation_end_date||null,weekly_hours:p.weekly_hours?Number(p.weekly_hours):null,status:p.status,notes:p.notes||null,created_by:session.user.id}));
+ }
+ if(tab==='daily-evaluations'){
+  const r=await load('employee_daily_evaluations','*,employees(full_name,employee_code)',500);
+  const scoreOptions=[['','Não avaliado'],['1','1 · Muito abaixo'],['2','2 · Abaixo'],['3','3 · Atende'],['4','4 · Acima'],['5','5 · Excelente']];
+  const criteria=[['hygiene_safety','Higiene e segurança'],['quality_preparation','Qualidade e preparo'],['productivity','Produtividade'],['station_organization','Organização da praça'],['standards_compliance','Cumprimento dos padrões'],['waste_control','Controle de desperdício'],['teamwork','Trabalho em equipe'],['punctuality_discipline','Pontualidade e disciplina']];
+  const criterionFields=criteria.map(([key,label])=>field(key,label,'',false,scoreOptions));
+  const avg=x=>{const vals=criteria.map(([k])=>x[k]).filter(v=>v!==null&&v!==undefined&&v!=='').map(Number);return vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):'—'};
+  const rating=n=>n==='—'?'Sem avaliação':Number(n)>=4.5?'Excelente':Number(n)>=3.8?'Bom':Number(n)>=3?'Atenção':'Plano de ação';
+  body='<div class="notice section">Avaliação diária da equipe, com escala de 1 a 5 nos oito critérios da planilha recebida. A média e a classificação são calculadas automaticamente. Cadastre os colaboradores na aba Colaboradores antes de avaliar.</div>'+
+   formCard('Registrar avaliação diária da equipe',[field('employee_id','Colaborador','',true,emps.map(x=>[x.id,x.full_name])),field('evaluation_date','Data da avaliação','date',true),...criterionFields,field('strengths_notes','Pontos fortes / observações'),field('improvement_action','Ação de melhoria'),field('action_deadline','Prazo','date')],'Salvar avaliação')+
+   '<div class="card section"><h3>Histórico de avaliações diárias</h3>'+tableRows(['Data','Colaborador','Média','Classificação','Pontos fortes','Ação de melhoria','Prazo'],(r.data||[]).map(x=>'<tr><td>'+fmtDate(x.evaluation_date)+'</td><td>'+safe(x.employees?.full_name||'—')+'</td><td><b>'+avg(x)+'</b></td><td>'+rating(avg(x))+'</td><td>'+safe(x.strengths_notes||'—')+'</td><td>'+safe(x.improvement_action||'—')+'</td><td>'+fmtDate(x.action_deadline)+'</td></tr>').join(''))+'</div>'+
+   '<div class="notice">Escala: 1 = Muito abaixo · 2 = Abaixo · 3 = Atende · 4 = Acima · 5 = Excelente. Classificação: Excelente (4,50–5,00); Bom (3,80–4,49); Atenção (3,00–3,79); Plano de ação (abaixo de 3,00).</div>';
+  if(r.error) body='<div class="notice red">Não foi possível carregar as avaliações diárias: '+safe(r.error.message)+'</div>'+body;
+  const canReview=['admin','manager'].includes(currentRole);
+  if(!canReview) body=body.replace(/<form id="hrForm">[\\s\\S]*?<\\/form>/,'<div class="notice">Apenas administradores e gerentes podem registrar avaliações.</div>');
+  if(canReview) bindInsert('employee_daily_evaluations',p=>{
+   const values=criteria.map(([k])=>p[k]===''?null:Number(p[k]));
+   if(values.every(v=>v===null)) throw new Error('Informe pelo menos uma nota nos critérios.');
+   if(values.some(v=>v!==null&&(!Number.isInteger(v)||v<1||v>5))) throw new Error('As notas devem ser números inteiros de 1 a 5.');
+   return {company_id:companyId,unit_id:unitId,employee_id:p.employee_id,evaluation_date:p.evaluation_date,reviewer_id:session.user.id,
+    hygiene_safety:values[0],quality_preparation:values[1],productivity:values[2],station_organization:values[3],standards_compliance:values[4],waste_control:values[5],teamwork:values[6],punctuality_discipline:values[7],
+    strengths_notes:p.strengths_notes||null,improvement_action:p.improvement_action||null,action_deadline:p.action_deadline||null};
+  });
  }
  if(tab==='reviews'){
   const r=await load('performance_reviews','*,employees(full_name)');
