@@ -1623,43 +1623,59 @@ async function renderHR(app){
   bindInsert('employee_contracts',p=>({company_id:companyId,unit_id:unitId,employee_id:p.employee_id,contract_type:p.contract_type,start_date:p.start_date,end_date:p.end_date||null,probation_end_date:p.probation_end_date||null,weekly_hours:p.weekly_hours?Number(p.weekly_hours):null,status:p.status,notes:p.notes||null,created_by:session.user.id}));
  }
  if(tab==='daily-evaluations'){
-  const r=await supabase.from('employee_daily_evaluations').select('*,employees(full_name,employee_code)').eq('company_id',companyId).eq('unit_id',unitId).order('evaluation_date',{ascending:false}).order('created_at',{ascending:false}).limit(500);
+  const area=window.gpHREvaluationArea||'cozinha';
+  const areas={cozinha:{label:'Cozinha',criteria:[['hygiene_safety','Higiene e segurança'],['quality_preparation','Qualidade e preparo'],['productivity','Produtividade'],['station_organization','Organização da praça'],['standards_compliance','Cumprimento dos padrões'],['waste_control','Controle de desperdício'],['teamwork','Trabalho em equipe'],['punctuality_discipline','Pontualidade e disciplina']]},salao:{label:'Salão',criteria:[['hygiene_safety','Apresentação e higiene pessoal'],['quality_preparation','Qualidade do atendimento'],['productivity','Agilidade e produtividade'],['station_organization','Organização do salão e estação'],['standards_compliance','Cumprimento do padrão de serviço'],['waste_control','Controle e cuidado com materiais'],['teamwork','Trabalho em equipe'],['punctuality_discipline','Pontualidade e postura']]},gerencia:{label:'Gerência',criteria:[['hygiene_safety','Organização e segurança operacional'],['quality_preparation','Qualidade da gestão e atendimento'],['productivity','Produtividade e entrega de metas'],['station_organization','Planejamento e organização'],['standards_compliance','Cumprimento de processos e padrões'],['waste_control','Controle de custos e desperdícios'],['teamwork','Liderança e desenvolvimento da equipe'],['punctuality_discipline','Disciplina e responsabilidade']]}}
+  const cfg=areas[area],criteria=cfg.criteria;
+  const now=new Date(),monthDefault=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const month=window.gpHREvaluationMonth||monthDefault;
+  const monthStart=month+'-01',monthEnd=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate();
+  const monthLast=month+'-'+String(monthEnd).padStart(2,'0');
+  const r=await supabase.from('employee_daily_evaluations').select('*,employees(full_name,employee_code)').eq('company_id',companyId).eq('unit_id',unitId).eq('evaluation_area',area).gte('evaluation_date',monthStart).lte('evaluation_date',monthLast).order('evaluation_date',{ascending:true}).order('created_at',{ascending:true}).limit(2000);
   const records=r.data||[];
-  const criteria=[['hygiene_safety','Higiene e segurança'],['quality_preparation','Qualidade e preparo'],['productivity','Produtividade'],['station_organization','Organização da praça'],['standards_compliance','Cumprimento dos padrões'],['waste_control','Controle de desperdício'],['teamwork','Trabalho em equipe'],['punctuality_discipline','Pontualidade e disciplina']];
-  const scoreOptions=[['','Não avaliado'],['1','1 · Muito abaixo'],['2','2 · Abaixo'],['3','3 · Atende'],['4','4 · Acima'],['5','5 · Excelente']];
-  const scoreOf=x=>x.average_score!==null&&x.average_score!==undefined?Number(x.average_score):(()=>{const v=criteria.map(([k])=>x[k]).filter(v=>v!==null&&v!==undefined&&v!=='').map(Number);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})();
-  const rating=n=>n===null||!Number.isFinite(Number(n))?'Sem avaliação':Number(n)>=4.5?'Excelente':Number(n)>=3.8?'Bom':Number(n)>=3?'Atenção':'Plano de ação';
-  const fmtScore=n=>n===null||!Number.isFinite(Number(n))?'—':Number(n).toFixed(2).replace('.',',');
-  const completed=records.filter(x=>scoreOf(x)!==null);
-  const overall=completed.length?completed.reduce((sum,x)=>sum+scoreOf(x),0)/completed.length:null;
-  const evaluatedEmployees=new Set(completed.map(x=>x.employee_id)).size;
-  const actionPlans=records.filter(x=>x.improvement_action&&String(x.improvement_action).trim()).length;
-  const today=new Date(),todayValue=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
-  const kpis=[['Avaliações registradas',records.length],['Média geral',fmtScore(overall)],['Colaboradores avaliados',evaluatedEmployees],['Ações de melhoria registradas',actionPlans]];
-  const employeeRows=emps.filter(e=>e.employment_status==='active').map(e=>{
-   const list=completed.filter(x=>x.employee_id===e.id),mean=list.length?list.reduce((sum,x)=>sum+scoreOf(x),0)/list.length:null;
-   return '<tr><td>'+safe(e.full_name)+'</td><td>'+list.length+'</td><td><b>'+fmtScore(mean)+'</b></td><td>'+rating(mean)+'</td></tr>';
-  }).join('');
-  const criterionFields=criteria.map(([key,label])=>field(key,label,'',false,scoreOptions));
-  body='<div class="notice section">Registre o desempenho diário de cada colaborador. A avaliação usa os oito critérios da planilha enviada, escala de 1 a 5 e média automática. O histórico e os indicadores respeitam a empresa e a unidade selecionadas.</div>'+
+  const scoreOf=x=>{const v=criteria.map(([k])=>x[k]).filter(v=>v!==null&&v!==undefined&&v!=='').map(Number);return v.length===8?v.reduce((a,b)=>a+b,0)/8:null};
+  const pct=n=>n===null?null:n/5*100;
+  const fmt=n=>n===null||!Number.isFinite(Number(n))?'—':Number(n).toFixed(1).replace('.',',');
+  const fmtPct=n=>n===null?'—':fmt(n)+'%';
+  const rating=n=>n===null?'Sem avaliação':n>=90?'Excelente':n>=76?'Bom':n>=60?'Em desenvolvimento':'Plano de ação';
+  const complete=records.filter(x=>scoreOf(x)!==null);
+  const means=complete.length?complete.reduce((s,x)=>s+scoreOf(x),0)/complete.length:null;
+  const byEmployee=new Map();
+  complete.forEach(x=>{const a=byEmployee.get(x.employee_id)||[];a.push(x);byEmployee.set(x.employee_id,a)});
+  const ranking=[...byEmployee.entries()].map(([id,list])=>{list.sort((a,b)=>String(a.evaluation_date).localeCompare(String(b.evaluation_date))||String(a.created_at).localeCompare(String(b.created_at)));const avg=list.reduce((s,x)=>s+scoreOf(x),0)/list.length;return {id,name:list[0].employees?.full_name||'Colaborador',code:list[0].employees?.employee_code||'',count:list.length,avg,pct:pct(avg),first:scoreOf(list[0]),last:scoreOf(list[list.length-1]),change:list.length>1?(scoreOf(list[list.length-1])-scoreOf(list[0]))*20:null,list:list}}).sort((a,b)=>b.pct-a.pct);
+  const improved=ranking.filter(x=>x.count>=2&&x.change>0.01).sort((a,b)=>b.change-a.change);
+  const activeEmps=emps.filter(e=>e.employment_status==='active');
+  const scoreOptions=[['','Selecione a nota'],['1','1 · Muito abaixo'],['2','2 · Abaixo'],['3','3 · Atende'],['4','4 · Acima'],['5','5 · Excelente']];
+  const criterionFields=criteria.map(([key,label])=>field(key,label,'',true,scoreOptions));
+  const areaButtons=Object.keys(areas).map(k=>'<button type="button" class="'+(area===k?'':'secondary')+'" data-eval-area="'+k+'">'+areas[k].label+'</button>').join('');
+  const rankingRows=ranking.map((x,i)=>'<tr><td><b>'+(i+1)+'º</b></td><td>'+safe(x.name)+'</td><td>'+x.count+'</td><td><b>'+fmtPct(x.pct)+'</b></td><td>'+fmt(x.avg)+'/5</td><td>'+rating(x.pct)+'</td></tr>').join('');
+  const improvedRows=improved.map((x,i)=>'<tr><td>'+(i+1)+'º</td><td>'+safe(x.name)+'</td><td>'+x.count+'</td><td>'+fmtPct(pct(x.first))+'</td><td>'+fmtPct(pct(x.last))+'</td><td><b>+'+fmt(x.change)+' p.p.</b></td></tr>').join('');
+  const detailedRows=records.slice().sort((a,b)=>String(b.evaluation_date).localeCompare(String(a.evaluation_date))).map(x=>{const n=scoreOf(x);return '<tr><td>'+fmtDate(x.evaluation_date)+'</td><td>'+safe(x.employees?.full_name||'—')+'</td><td>'+safe(x.reviewer_name||'—')+'</td><td><b>'+fmtPct(pct(n))+'</b></td>'+criteria.map(([k])=>'<td>'+safe(x[k]===null?'—':String(x[k]))+'</td>').join('')+'<td>'+safe(x.strengths_notes||'—')+'</td><td>'+safe(x.improvement_action||'—')+'</td><td>'+fmtDate(x.action_deadline)+'</td></tr>'}).join('');
+  const kpis=[['Avaliações no mês',records.length],['Percentual médio',fmtPct(pct(means))],['Funcionários avaliados',ranking.length],['Melhorias no mês',improved.length]];
+  body='<div class="notice section">Avaliações de desempenho por área. Cada critério recebe nota de 1 a 5; o percentual atingido corresponde à média das oito notas dividida por 5. Ranking e evolução consideram somente a área e o mês selecionados.</div>'+
+   '<div class="toolbar" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">'+areaButtons+'</div>'+
+   '<div class="card section"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));align-items:end"><div class="field"><label>Mês de referência</label><input id="evalMonth" type="month" value="'+month+'"></div><div class="field"><label>Área de avaliação</label><div style="padding:11px 0;font-weight:700">'+cfg.label+'</div></div></div></div>'+
    '<div class="grid">'+kpis.map(x=>'<div class="card kpi"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+
-   formCard('Registrar avaliação diária da equipe',[field('employee_id','Colaborador','',true,[['','Selecione o colaborador'],...emps.filter(x=>x.employment_status==='active').map(x=>[x.id,x.full_name])]),field('evaluation_date','Data da avaliação','date',true,null,todayValue),field('reviewer_name','Avaliador','text',true),...criterionFields,field('strengths_notes','Pontos fortes / observações'),field('improvement_action','Ação de melhoria'),field('action_deadline','Prazo','date')],'Salvar avaliação')+
-   '<div class="card section"><h3>Desempenho por colaborador</h3><p class="muted">Consolidado das avaliações registradas para cada funcionário ativo.</p>'+tableRows(['Colaborador','Avaliações','Média','Classificação'],employeeRows)+'</div>'+
-   '<div class="card section"><h3>Histórico de avaliações diárias</h3>'+tableRows(['Data','Colaborador','Avaliador','Média','Classificação','Pontos fortes','Ação de melhoria','Prazo'],records.map(x=>{const n=scoreOf(x);return '<tr><td>'+fmtDate(x.evaluation_date)+'</td><td>'+safe(x.employees?.full_name||'—')+'</td><td>'+safe(x.reviewer_name||'—')+'</td><td><b>'+fmtScore(n)+'</b></td><td>'+rating(n)+'</td><td>'+safe(x.strengths_notes||'—')+'</td><td>'+safe(x.improvement_action||'—')+'</td><td>'+fmtDate(x.action_deadline)+'</td></tr>'}).join(''))+'</div>'+
-   '<div class="notice">Escala: 1 = Muito abaixo · 2 = Abaixo · 3 = Atende · 4 = Acima · 5 = Excelente. Classificação: Excelente (4,50–5,00); Bom (3,80–4,49); Atenção (3,00–3,79); Plano de ação (abaixo de 3,00). Registre notas com base em fatos observáveis e considere volume de produção, equipamentos, escala e treinamento disponíveis.</div>';
-  if(r.error) body='<div class="notice red">Não foi possível carregar as avaliações diárias: '+safe(r.error.message)+'</div>'+body;
+   formCard('Nova avaliação · '+cfg.label,[field('employee_id','Colaborador','',true,[['','Selecione o colaborador'],...activeEmps.map(x=>[x.id,x.full_name])]),field('evaluation_date','Data da avaliação','date',true,null,todayValue),field('reviewer_name','Avaliador','text',true),...criterionFields,field('strengths_notes','Pontos fortes / observações'),field('improvement_action','Ação de melhoria'),field('action_deadline','Prazo','date')],'Salvar avaliação')+
+   '<div class="card section"><h3>Ranking de funcionários · '+cfg.label+'</h3><p class="muted">Classificação pela média percentual de todas as avaliações do mês. Empates permanecem com o mesmo percentual, ordenados pelo nome.</p>'+tableRows(['Posição','Funcionário','Avaliações','Atingimento','Média','Classificação'],rankingRows)+'</div>'+
+   '<div class="card section"><h3>Destaques · evolução positiva no mês</h3><p class="muted">Compara a primeira e a última avaliação registrada no mês para cada funcionário. São exibidos apenas colaboradores com pelo menos duas avaliações e melhora positiva.</p>'+tableRows(['Destaque','Funcionário','Avaliações','Primeira avaliação','Última avaliação','Evolução'],improvedRows)+'</div>'+
+   '<div class="card section"><h3>Relatório detalhado das avaliações</h3><p class="muted">Histórico com nota de cada critério, percentual atingido, avaliador, pontos fortes, ação de melhoria e prazo.</p><div class="tablewrap"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Avaliador</th><th>Atingimento</th>'+criteria.map(x=>'<th>'+x[1]+'</th>').join('')+'<th>Pontos fortes</th><th>Ação de melhoria</th><th>Prazo</th></tr></thead><tbody>'+detailedRows+'</tbody></table>'+(detailedRows?'':'<div class="empty">Nenhuma avaliação registrada para este mês e área.</div>')+'</div><div class="authactions"><button type="button" class="secondary" id="evalCsv">Exportar relatório CSV</button></div></div>'+
+   '<div class="notice">Faixas de resultado: Excelente (90% a 100%); Bom (76% a 89,9%); Em desenvolvimento (60% a 75,9%); Plano de ação (abaixo de 60%). Para identificar evolução, são necessárias pelo menos duas avaliações no mês.</div>';
+  if(r.error) body='<div class="notice red">Não foi possível carregar as avaliações: '+safe(r.error.message)+'</div>'+body;
   const canReview=['admin','manager'].includes(currentRole);
   if(!canReview) body=body.replace(/<form id="hrForm">[\s\S]*?<\/form>/,'<div class="notice">Apenas administradores e gerentes podem registrar avaliações.</div>');
   if(canReview) bindInsert('employee_daily_evaluations',p=>{
    const values=criteria.map(([k])=>p[k]===''?null:Number(p[k]));
    if(!p.evaluation_date) throw new Error('Informe a data da avaliação.');
    if(!p.reviewer_name||!p.reviewer_name.trim()) throw new Error('Informe o nome do avaliador.');
-   if(values.some(v=>v===null)) throw new Error('Preencha os oito critérios da avaliação diária.');
+   if(values.some(v=>v===null)) throw new Error('Preencha os oito critérios da avaliação.');
    if(values.some(v=>!Number.isInteger(v)||v<1||v>5)) throw new Error('As oito notas devem ser números inteiros de 1 a 5.');
-   return {company_id:companyId,unit_id:unitId,employee_id:p.employee_id,evaluation_date:p.evaluation_date,reviewer_id:session.user.id,reviewer_name:p.reviewer_name.trim(),
+   return {company_id:companyId,unit_id:unitId,employee_id:p.employee_id,evaluation_area:area,evaluation_date:p.evaluation_date,reviewer_id:session.user.id,reviewer_name:p.reviewer_name.trim(),
     hygiene_safety:values[0],quality_preparation:values[1],productivity:values[2],station_organization:values[3],standards_compliance:values[4],waste_control:values[5],teamwork:values[6],punctuality_discipline:values[7],
-    strengths_notes:p.strengths_notes||null,improvement_action:p.improvement_action||null,action_deadline:p.action_deadline||null};
+    average_score:values.reduce((a,b)=>a+b,0)/8,strengths_notes:p.strengths_notes||null,improvement_action:p.improvement_action||null,action_deadline:p.action_deadline||null};
   });
+  app.querySelectorAll('[data-eval-area]').forEach(b=>b.addEventListener('click',()=>{window.gpHREvaluationArea=b.dataset.evalArea;render()}));
+  const monthInput=app.querySelector('#evalMonth');if(monthInput)monthInput.addEventListener('change',()=>{window.gpHREvaluationMonth=monthInput.value||monthDefault;render()});
+  const csv=app.querySelector('#evalCsv');if(csv)csv.addEventListener('click',()=>{const rows=[['Data','Área','Funcionário','Avaliador','Percentual',...criteria.map(x=>x[1]),'Pontos fortes','Ação de melhoria','Prazo']];records.forEach(x=>{const n=scoreOf(x);rows.push([x.evaluation_date,cfg.label,x.employees?.full_name||'',x.reviewer_name||'',n===null?'':(n/5*100).toFixed(1),...criteria.map(([k])=>x[k]??''),x.strengths_notes||'',x.improvement_action||'',x.action_deadline||''])});const csvText='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csvText],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='GestorPro_Avaliacoes_'+area+'_'+month+'.csv';a.click();URL.revokeObjectURL(url)});
  }
  if(tab==='reviews'){
   const r=await load('performance_reviews','*,employees(full_name)');
