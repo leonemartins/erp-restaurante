@@ -1663,16 +1663,7 @@ async function renderHR(app){
   if(r.error) body='<div class="notice red">Não foi possível carregar as avaliações: '+safe(r.error.message)+'</div>'+body;
   const canReview=['admin','manager'].includes(currentRole);
   if(!canReview) body=body.replace(/<form id="hrForm">[\s\S]*?<\/form>/,'<div class="notice">Apenas administradores e gerentes podem registrar avaliações.</div>');
-  if(canReview) bindInsert('employee_daily_evaluations',p=>{
-   const values=criteria.map(([k])=>p[k]===''?null:Number(p[k]));
-   if(!p.evaluation_date) throw new Error('Informe a data da avaliação.');
-   if(!p.reviewer_name||!p.reviewer_name.trim()) throw new Error('Informe o nome do avaliador.');
-   if(values.some(v=>v===null)) throw new Error('Preencha os oito critérios da avaliação.');
-   if(values.some(v=>!Number.isInteger(v)||v<1||v>5)) throw new Error('As oito notas devem ser números inteiros de 1 a 5.');
-   return {company_id:companyId,unit_id:unitId,employee_id:p.employee_id,evaluation_area:area,evaluation_date:p.evaluation_date,reviewer_id:session.user.id,reviewer_name:p.reviewer_name.trim(),
-    hygiene_safety:values[0],quality_preparation:values[1],productivity:values[2],station_organization:values[3],standards_compliance:values[4],waste_control:values[5],teamwork:values[6],punctuality_discipline:values[7],
-    average_score:values.reduce((a,b)=>a+b,0)/8,strengths_notes:p.strengths_notes||null,improvement_action:p.improvement_action||null,action_deadline:p.action_deadline||null};
-  });
+  window.gpHREvalFormConfig={area:area,criteria:criteria};
   app.querySelectorAll('[data-eval-area]').forEach(b=>b.addEventListener('click',()=>{window.gpHREvaluationArea=b.dataset.evalArea;render()}));
   const monthInput=app.querySelector('#evalMonth');if(monthInput)monthInput.addEventListener('change',()=>{window.gpHREvaluationMonth=monthInput.value||monthDefault;render()});
   const csv=app.querySelector('#evalCsv');if(csv)csv.addEventListener('click',()=>{const rows=[['Data','Área','Funcionário','Avaliador','Percentual',...criteria.map(x=>x[1]),'Pontos fortes','Ação de melhoria','Prazo']];records.forEach(x=>{const n=scoreOf(x);rows.push([x.evaluation_date,cfg.label,x.employees?.full_name||'',x.reviewer_name||'',n===null?'':(n/5*100).toFixed(1),...criteria.map(([k])=>x[k]??''),x.strengths_notes||'',x.improvement_action||'',x.action_deadline||''])});const csvText='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csvText],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='GestorPro_Avaliacoes_'+area+'_'+month+'.csv';a.click();URL.revokeObjectURL(url)});
@@ -1683,6 +1674,20 @@ async function renderHR(app){
   bindInsert('performance_reviews',p=>({company_id:companyId,unit_id:unitId,employee_id:p.employee_id,reviewer_id:session.user.id,period_start:p.period_start,period_end:p.period_end,score:p.score===''?null:Number(p.score),strengths:p.strengths||null,improvement_points:p.improvement_points||null,action_plan:p.action_plan||null}));
  }
  app.innerHTML=header+body;
+ if(tab==='daily-evaluations'&&['admin','manager'].includes(currentRole)){
+  const evalForm=app.querySelector('#hrForm');
+  if(evalForm)evalForm.addEventListener('submit',async e=>{
+   e.preventDefault();const fd=new FormData(evalForm),p={};for(const [k,v] of fd.entries())p[k]=String(v).trim();
+   const cfg=window.gpHREvalFormConfig||{area:'cozinha',criteria:[]},values=cfg.criteria.map(([k])=>p[k]===''?null:Number(p[k]));
+   const status=evalForm.querySelector('#hrStatus');
+   if(!p.employee_id||!p.evaluation_date||!p.reviewer_name){status.textContent='Preencha colaborador, data e avaliador.';status.className='status red';return}
+   if(values.length!==8||values.some(v=>v===null||!Number.isInteger(v)||v<1||v>5)){status.textContent='Preencha os oito critérios com notas inteiras de 1 a 5.';status.className='status red';return}
+   const payload={company_id:companyId,unit_id:unitId,employee_id:p.employee_id,evaluation_area:cfg.area,evaluation_date:p.evaluation_date,reviewer_id:session.user.id,reviewer_name:p.reviewer_name,hygiene_safety:values[0],quality_preparation:values[1],productivity:values[2],station_organization:values[3],standards_compliance:values[4],waste_control:values[5],teamwork:values[6],punctuality_discipline:values[7],average_score:values.reduce((x,y)=>x+y,0)/8,strengths_notes:p.strengths_notes||null,improvement_action:p.improvement_action||null,action_deadline:p.action_deadline||null};
+   const {error}=await supabase.from('employee_daily_evaluations').insert(payload);
+   if(error){status.textContent='Não foi possível salvar: '+error.message;status.className='status red';return}
+   status.textContent='Avaliação salva com sucesso.';status.className='status green';await render();
+  });
+ }
  app.querySelectorAll('[data-hr-tab]').forEach(b=>b.addEventListener('click',()=>{window.gpHRTab=b.dataset.hrTab;render()}));
  function bindInsert(tableName,build){
   const form=$('hrForm');if(!form)return;
