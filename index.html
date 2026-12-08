@@ -1664,9 +1664,7 @@ async function renderHR(app){
   const canReview=['admin','manager'].includes(currentRole);
   if(!canReview) body=body.replace(/<form id="hrForm">[\s\S]*?<\/form>/,'<div class="notice">Apenas administradores e gerentes podem registrar avaliações.</div>');
   window.gpHREvalFormConfig={area:area,criteria:criteria};
-  app.querySelectorAll('[data-eval-area]').forEach(b=>b.addEventListener('click',()=>{window.gpHREvaluationArea=b.dataset.evalArea;render()}));
-  const monthInput=app.querySelector('#evalMonth');if(monthInput)monthInput.addEventListener('change',()=>{window.gpHREvaluationMonth=monthInput.value||monthDefault;render()});
-  const csv=app.querySelector('#evalCsv');if(csv)csv.addEventListener('click',()=>{const rows=[['Data','Área','Funcionário','Avaliador','Percentual',...criteria.map(x=>x[1]),'Pontos fortes','Ação de melhoria','Prazo']];records.forEach(x=>{const n=scoreOf(x);rows.push([x.evaluation_date,cfg.label,x.employees?.full_name||'',x.reviewer_name||'',n===null?'':(n/5*100).toFixed(1),...criteria.map(([k])=>x[k]??''),x.strengths_notes||'',x.improvement_action||'',x.action_deadline||''])});const csvText='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csvText],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='GestorPro_Avaliacoes_'+area+'_'+month+'.csv';a.click();URL.revokeObjectURL(url)});
+  window.gpHREvalReportConfig={area:area,label:cfg.label,criteria:criteria,records:records,month:month};
  }
  if(tab==='reviews'){
   const r=await load('performance_reviews','*,employees(full_name)');
@@ -1687,6 +1685,11 @@ async function renderHR(app){
    if(error){status.textContent='Não foi possível salvar: '+error.message;status.className='status red';return}
    status.textContent='Avaliação salva com sucesso.';status.className='status green';await render();
   });
+ }
+ if(tab==='daily-evaluations'){
+  app.querySelectorAll('[data-eval-area]').forEach(b=>b.addEventListener('click',()=>{window.gpHREvaluationArea=b.dataset.evalArea;render()}));
+  const monthInput=app.querySelector('#evalMonth');if(monthInput)monthInput.addEventListener('change',()=>{window.gpHREvaluationMonth=monthInput.value||'';render()});
+  const csv=app.querySelector('#evalCsv');if(csv)csv.addEventListener('click',()=>{const cfg=window.gpHREvalReportConfig;if(!cfg)return;const rows=[['Data','Área','Funcionário','Avaliador','Percentual',...cfg.criteria.map(x=>x[1]),'Pontos fortes','Ação de melhoria','Prazo']];cfg.records.forEach(x=>{const vals=cfg.criteria.map(([k])=>x[k]===null||x[k]===undefined?'':x[k]),avg=vals.length===8?vals.reduce((s,v)=>s+Number(v),0)/8:null;rows.push([x.evaluation_date,cfg.label,x.employees?.full_name||'',x.reviewer_name||'',avg===null?'':(avg/5*100).toFixed(1),...vals,x.strengths_notes||'',x.improvement_action||'',x.action_deadline||''])});const csvText='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csvText],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='GestorPro_Avaliacoes_'+cfg.area+'_'+cfg.month+'.csv';a.click();URL.revokeObjectURL(url)});
  }
  app.querySelectorAll('[data-hr-tab]').forEach(b=>b.addEventListener('click',()=>{window.gpHRTab=b.dataset.hrTab;render()}));
  function bindInsert(tableName,build){
