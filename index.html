@@ -1654,8 +1654,8 @@ async function renderHR(app){
    const values=criteria.map(([k])=>p[k]===''?null:Number(p[k]));
    if(!p.evaluation_date) throw new Error('Informe a data da avaliação.');
    if(!p.reviewer_name||!p.reviewer_name.trim()) throw new Error('Informe o nome do avaliador.');
-   if(values.every(v=>v===null)) throw new Error('Informe pelo menos uma nota nos critérios.');
-   if(values.some(v=>v!==null&&(!Number.isInteger(v)||v<1||v>5))) throw new Error('As notas devem ser números inteiros de 1 a 5.');
+   if(values.some(v=>v===null)) throw new Error('Preencha os oito critérios da avaliação diária.');
+   if(values.some(v=>!Number.isInteger(v)||v<1||v>5)) throw new Error('As oito notas devem ser números inteiros de 1 a 5.');
    return {company_id:companyId,unit_id:unitId,employee_id:p.employee_id,evaluation_date:p.evaluation_date,reviewer_id:session.user.id,reviewer_name:p.reviewer_name.trim(),
     hygiene_safety:values[0],quality_preparation:values[1],productivity:values[2],station_organization:values[3],standards_compliance:values[4],waste_control:values[5],teamwork:values[6],punctuality_discipline:values[7],
     strengths_notes:p.strengths_notes||null,improvement_action:p.improvement_action||null,action_deadline:p.action_deadline||null};
