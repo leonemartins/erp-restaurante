@@ -1904,6 +1904,11 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
   }
   var installPrompt = null;
   function addInstallButtons() {
+    var alreadyInstalled = !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if (alreadyInstalled) {
+      document.querySelectorAll("[data-gp-install]").forEach(function (button) { button.remove(); });
+      return;
+    }
     document.querySelectorAll(".topright").forEach(function (area) {
       if (area.querySelector("[data-gp-install]")) return;
       var button = document.createElement("button");
