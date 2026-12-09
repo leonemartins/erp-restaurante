@@ -429,6 +429,10 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
  .gp-eval-area-grid button{font-size:17px!important;min-height:76px!important}
 }
 
+
+/* Avaliações: cada cartão abre uma tela de seção independente */
+.gp-eval-section-launcher[hidden],.gp-eval-section-launcher [hidden],.gp-eval-back[hidden]{display:none!important}
+.gp-eval-back{display:inline-flex;align-items:center;justify-content:center;margin:0 0 14px;min-height:42px;padding:9px 14px;border-radius:10px}
 </style>
 
 <meta name="theme-color" content="#101f35">
@@ -2001,11 +2005,14 @@ async function renderHR(app){
    const icons=['⚙️','✍️','🏆','📈','📊','📤','📑'];
    panels.forEach((panel,index)=>{
     const heading=panel.querySelector('h3');const label=(heading?.textContent||'Seção').trim();
-    panel.dataset.gpEvalPanel=String(index);panel.hidden=index!==0;
-    const card=document.createElement('button');card.type='button';card.className='gp-eval-section-card'+(index===0?' active':'');card.innerHTML='<span class="gp-eval-section-icon">'+(icons[index]||'▦')+'</span><span class="gp-eval-section-title"></span><span class="gp-eval-section-hint">Abrir seção <b>→</b></span>';card.querySelector('.gp-eval-section-title').textContent=label;card.dataset.gpEvalOpen=String(index);grid.appendChild(card);
+    panel.dataset.gpEvalPanel=String(index);panel.hidden=true;
+    const back=document.createElement('button');back.type='button';back.className='secondary gp-eval-back';back.textContent='← Voltar às seções';
+    panel.prepend(back);
+    back.addEventListener('click',()=>{panels.forEach(p=>p.hidden=true);launcher.hidden=false;launcher.scrollIntoView({behavior:'smooth',block:'start'});});
+    const card=document.createElement('button');card.type='button';card.className='gp-eval-section-card';card.innerHTML='<span class="gp-eval-section-icon">'+(icons[index]||'▦')+'</span><span class="gp-eval-section-title"></span><span class="gp-eval-section-hint">Abrir seção <b>→</b></span>';card.querySelector('.gp-eval-section-title').textContent=label;card.dataset.gpEvalOpen=String(index);grid.appendChild(card);
    });
    launcher.appendChild(grid);panels[0].before(launcher);
-   grid.addEventListener('click',e=>{const card=e.target.closest('[data-gp-eval-open]');if(!card)return;const selected=card.dataset.gpEvalOpen;panels.forEach((panel,index)=>panel.hidden=String(index)!==selected);grid.querySelectorAll('.gp-eval-section-card').forEach(btn=>btn.classList.toggle('active',btn===card));panels[Number(selected)]?.scrollIntoView({behavior:'smooth',block:'start'})});
+   grid.addEventListener('click',e=>{const card=e.target.closest('[data-gp-eval-open]');if(!card)return;const selected=card.dataset.gpEvalOpen;launcher.hidden=true;panels.forEach((panel,index)=>panel.hidden=String(index)!==selected);panels[Number(selected)]?.scrollIntoView({behavior:'smooth',block:'start'});});
   }
   const areaToolbar=app.querySelector('.toolbar:has([data-eval-area])');
   if(areaToolbar)areaToolbar.classList.add('gp-eval-area-grid');
