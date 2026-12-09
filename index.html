@@ -371,6 +371,39 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
   #appView .gp-hr-tab-label{font-size:14px!important}
 }
 
+
+/* Navegação inferior com voltar e início, acessível em mobile */
+@media(max-width:760px), (max-device-width:760px){
+ #appView .gp-mobile-nav{display:flex!important;justify-content:center!important;gap:12px!important;min-height:88px!important}
+ #appView .gp-mobile-nav button[data-gp-mobile-page="dashboard"],
+ #appView .gp-mobile-nav button[data-gp-mobile-page="__back"]{
+  flex:0 1 165px!important;width:165px!important;max-width:44vw!important;min-height:66px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;padding:12px 15px!important;border-radius:16px!important;
+  background:linear-gradient(135deg,#d9b66d,#f0d18a)!important;color:#17283d!important;
+  border:1px solid #f4d996!important;box-shadow:0 5px 18px #0003!important;
+  font-size:18px!important;font-weight:900!important;letter-spacing:.03em!important
+ }
+ #appView .gp-mobile-nav button[data-gp-mobile-page="__back"]{background:linear-gradient(135deg,#263c56,#354d68)!important;color:#fff!important;border-color:#60748b!important}
+ #appView .gp-mobile-nav button:disabled{opacity:.38!important;filter:grayscale(.6)}
+ #appView .gp-mobile-nav .gp-mobile-icon{font-size:32px!important;line-height:1!important}
+ #appView .gp-mobile-nav button span:last-child{font-size:17px!important;font-weight:900!important}
+ #appView #app{font-size:18px!important}
+ #appView #app h1{font-size:29px!important}
+ #appView #app h2{font-size:25px!important}
+ #appView #app h3{font-size:21px!important}
+ #appView #app p,#appView #app label,#appView #app .muted,#appView #app small{font-size:16px!important;line-height:1.55}
+ #appView #app button{font-size:17px!important;min-height:54px!important;padding:13px 16px!important}
+ #appView .gp-module-card-title{font-size:18px!important}
+ #appView .gp-hr-tab-label{font-size:17px!important}
+ #appView .gp-module-card-icon{width:54px!important;height:54px!important;font-size:31px!important}
+ #appView .gp-hr-tab-icon{width:50px!important;height:50px!important;font-size:28px!important}
+ #appView .gp-module-card-hint,#appView .gp-hr-tab-hint{font-size:14px!important}
+ #appView .gp-mobile-menu-grid button{font-size:16px!important;min-height:68px!important}
+ #appView .gp-mobile-menu-grid button .gp-menu-symbol{font-size:25px!important}
+ #appView .main{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))!important}
+}
+
 </style>
 
 <meta name="theme-color" content="#101f35">
@@ -2166,8 +2199,13 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
 /* GestorPro Mobile Premium v2 — atalhos inferiores e menu completo; navega pelos handlers originais. */
 (function(){
  const shortcuts=[
+  {page:'__back',label:'VOLTAR',icon:'‹'},
   {page:'dashboard',label:'INÍCIO',icon:'⌂'}
  ];
+ const pageHistory=[];
+ let navigatingBack=false;
+ function currentPage(){return document.querySelector('#nav button[data-page].active')?.dataset.page||'dashboard'}
+
  const sections=[
   {title:'Gestão e operação',pages:['dashboard','cadastros','estoque','compras','recebimentos','custos','faturamento','nutricao','qualidade','manutencao','operacao']},
   {title:'Pessoas e acompanhamento',pages:['rh','relatorios','alertas','aprovacoes','notificacoes']},
@@ -2189,9 +2227,10 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
   const app=document.getElementById('appView'),nav=document.getElementById('nav');if(!app||!nav)return;
   let bar=app.querySelector('.gp-mobile-nav');if(!bar){bar=document.createElement('nav');bar.className='gp-mobile-nav';bar.setAttribute('aria-label','Navegação principal');app.appendChild(bar)}
   bar.innerHTML=shortcuts.map(item=>'<button type="button" data-gp-mobile-page="'+item.page+'" aria-label="'+item.label+'"><span class="gp-mobile-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></button>').join('');
-  const active=nav.querySelector('button[data-page].active');bar.querySelectorAll('[data-gp-mobile-page]').forEach(b=>{const selected=b.dataset.gpMobilePage==='__menu'?false:!!active&&active.dataset.page===b.dataset.gpMobilePage;b.classList.toggle('active',selected);b.setAttribute('aria-current',selected?'page':'false')});
+  const active=nav.querySelector('button[data-page].active');bar.querySelectorAll('[data-gp-mobile-page]').forEach(b=>{const selected=!!active&&active.dataset.page===b.dataset.gpMobilePage;b.classList.toggle('active',selected);b.setAttribute('aria-current',selected?'page':'false');if(b.dataset.gpMobilePage==='__back')b.disabled=pageHistory.length===0});
  }
- document.addEventListener('click',e=>{const b=e.target.closest('[data-gp-mobile-page]');if(b){if(b.dataset.gpMobilePage==='__menu'){openMenu();return}const target=original(b.dataset.gpMobilePage);if(target&&!target.classList.contains('hidden'))target.click()}});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-gp-mobile-page]');if(!b)return;const page=b.dataset.gpMobilePage;if(page==='__back'){const previous=pageHistory.pop();if(previous){navigatingBack=true;const target=original(previous);if(target)target.click();navigatingBack=false;sync()}return}const target=original(page);if(target&&!target.classList.contains('hidden'))target.click()});
+ document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('nav');if(!nav)return;nav.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b||navigatingBack)return;const current=currentPage();if(current&&current!==b.dataset.page){pageHistory.push(current);if(pageHistory.length>30)pageHistory.shift()}sync()},true)},{once:true});
  function init(){const nav=document.getElementById('nav'),app=document.getElementById('appView');if(!nav||!app)return;sync();new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',sync,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
