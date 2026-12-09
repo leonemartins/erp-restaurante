@@ -1949,9 +1949,14 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
 /* GestorPro PWA: instalação e atualização sem interceptar chamadas do Supabase. */
 (function () {
   if ("serviceWorker" in navigator && location.protocol === "https:") {
+    var gpReloadingForWorker = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!gpReloadingForWorker) { gpReloadingForWorker = true; window.location.reload(); }
+    });
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" })
-        .catch(function (error) { console.warn("GestorPro: não foi possível registrar o modo offline.", error); });
+      navigator.serviceWorker.register("./sw.js?v=3", { scope: "./", updateViaCache: "none" })
+        .then(function (registration) { return registration.update().catch(function () {}); })
+        .catch(function (error) { console.warn("GestorPro: não foi possível atualizar o modo offline.", error); });
     });
   }
   var installPrompt = null;
