@@ -141,6 +141,16 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
 #app [data-gp-topic-folded="true"]>[data-gp-topic-content]{display:none!important}
 #app [data-gp-topic-folded="true"]>.gp-topic-heading{margin-bottom:0}
 </style>
+
+<meta name="theme-color" content="#101f35">
+<meta name="description" content="GestorPro ERP Restaurante — gestão integrada para restaurantes.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/gestorpro.svg">
+<link rel="apple-touch-icon" href="./icons/gestorpro.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GestorPro">
+
 </head>
 <body>
 <div id="authView" class="authwrap"><div class="authcard">
@@ -1853,4 +1863,56 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
   else initTopicCollapse();
 })();
 </script>
+
+<script>
+/* GestorPro PWA: instalação e atualização sem interceptar chamadas do Supabase. */
+(function () {
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" })
+        .catch(function (error) { console.warn("GestorPro: não foi possível registrar o modo offline.", error); });
+    });
+  }
+  var installPrompt = null;
+  function addInstallButtons() {
+    document.querySelectorAll(".topright").forEach(function (area) {
+      if (area.querySelector("[data-gp-install]")) return;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.textContent = "＋ Instalar";
+      button.setAttribute("data-gp-install", "true");
+      button.setAttribute("aria-label", "Instalar GestorPro neste dispositivo");
+      button.addEventListener("click", async function () {
+        if (installPrompt) {
+          installPrompt.prompt();
+          try { await installPrompt.userChoice; } catch (_) {}
+          installPrompt = null;
+          button.remove();
+          return;
+        }
+        var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        alert(isIOS
+          ? 'Para instalar: toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início”.'
+          : 'Para instalar, abra o menu do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.');
+      });
+      area.insertBefore(button, area.firstChild);
+    });
+  }
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    installPrompt = event;
+    addInstallButtons();
+  });
+  window.addEventListener("appinstalled", function () {
+    installPrompt = null;
+    document.querySelectorAll("[data-gp-install]").forEach(function (button) { button.remove(); });
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addInstallButtons);
+  else addInstallButtons();
+  var observer = new MutationObserver(addInstallButtons);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body></html>
