@@ -2020,7 +2020,7 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
       if (!gpReloadingForWorker) { gpReloadingForWorker = true; window.location.reload(); }
     });
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js?v=6", { scope: "./", updateViaCache: "none" })
+      navigator.serviceWorker.register("./sw.js?v=7", { scope: "./", updateViaCache: "none" })
         .then(function (registration) { return registration.update().catch(function () {}); })
         .catch(function (error) { console.warn("GestorPro: não foi possível atualizar o modo offline.", error); });
     });
