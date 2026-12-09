@@ -1545,7 +1545,7 @@ async function renderQualityReports(app){
 }
 
 async function renderHR(app){
- const tabs=[['overview','Painel RH'],['employees','Colaboradores'],['positions','Cargos'],['schedules','Jornadas'],['assignments','Escalas'],['timeclock','Ponto'],['occurrences','Ocorrências'],['leaves','Afastamentos'],['overtime','Horas extras'],['contracts','Contratos'],['daily-evaluations','Avaliações diárias'],['reviews','Avaliações gerais']];
+ const tabs=[['overview','Painel RH'],['employees','Colaboradores'],['positions','Cargos'],['schedules','Jornadas'],['assignments','Escalas'],['timeclock','Ponto'],['occurrences','Ocorrências'],['leaves','Afastamentos'],['overtime','Horas extras'],['contracts','Contratos'],['daily-evaluations','Avaliações diárias'],['development-plans','Plano de desenvolvimento'],['reviews','Avaliações gerais']];
  let tab=window.gpHRTab||'overview';
  const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('pt-BR'):'—';
  const fmtDateTime=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
@@ -1671,6 +1671,31 @@ async function renderHR(app){
   window.gpHREvalFormConfig={area:area,criteria:criteria};
   window.gpHREvalReportConfig={area:area,label:cfg.label,criteria:criteria,records:records,month:month};
  }
+ if(tab==='development-plans'){
+  const r=await supabase.from('employee_development_plans').select('*,employees!employee_development_plans_employee_id_fkey(full_name,employee_code)').eq('company_id',companyId).eq('unit_id',unitId).order('due_date',{ascending:true}).limit(1000);
+  if(r.error){body='<div class="notice red">Não foi possível carregar os planos: '+safe(r.error.message)+'</div>';}
+  else{
+   const plans=r.data||[],activePlans=plans.filter(x=>['planned','in_progress'].includes(x.status)),overdue=activePlans.filter(x=>x.due_date<new Date().toISOString().slice(0,10)),done=plans.filter(x=>x.status==='completed');
+   const statusLabel={planned:'Planejado',in_progress:'Em andamento',completed:'Concluído',paused:'Pausado',cancelled:'Cancelado'};
+   const planRows=plans.map(x=>'<tr><td><b>'+safe(x.title)+'</b><div class="muted">'+safe(x.focus_area||'Geral')+'</div></td><td>'+safe(x.employees?.full_name||'—')+'</td><td>'+fmtDate(x.start_date)+' a '+fmtDate(x.due_date)+'</td><td><div style="min-width:95px"><b>'+Number(x.progress_pct||0)+'%</b><div style="height:7px;background:var(--line);border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Number(x.progress_pct||0)+'%;background:var(--accent)"></div></div></div></td><td>'+safe(statusLabel[x.status]||x.status)+'</td><td>'+(x.due_date<new Date().toISOString().slice(0,10)&&!['completed','cancelled'].includes(x.status)?'<span class="pill red">Atrasado</span>':'—')+'</td><td><button type="button" class="secondary" data-plan-complete="'+safe(x.id)+'" '+(x.status==='completed'?'disabled':'')+'>Concluir</button></td></tr>').join('');
+   body='<div class="notice section">Planos individuais para transformar os resultados das avaliações em metas, ações práticas e acompanhamento com prazo definido. Os planos ficam vinculados à unidade selecionada.</div>'+
+    '<div class="grid">'+[['Planos ativos',activePlans.length],['Em atraso',overdue.length],['Concluídos',done.length],['Total de planos',plans.length]].map(x=>'<div class="card kpi"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+
+    formCard('Criar plano individual de desenvolvimento',[
+     field('employee_id','Colaborador','',true,activeEmps.map(x=>[x.id,x.full_name])),
+     field('title','Título do plano','text',true),
+     field('focus_area','Área de desenvolvimento','',true,[['Técnica','Técnica'],['Atendimento','Atendimento'],['Liderança','Liderança'],['Produtividade','Produtividade'],['Organização','Organização'],['Comunicação','Comunicação'],['Segurança alimentar','Segurança alimentar'],['Geral','Geral']]),
+     field('goal','Objetivo / resultado esperado','text',true),
+     field('action_steps','Ações práticas / treinamento'),
+     field('success_metric','Como será medido o sucesso'),
+     field('start_date','Data de início','date',true,null,todayValue),
+     field('due_date','Prazo final','date',true),
+     field('manager_notes','Orientações do gestor'),
+     field('employee_notes','Compromisso / observações do colaborador')
+    ],'Criar plano')+
+    '<div class="card section"><h3>Acompanhamento dos planos</h3><p class="muted">O gestor pode concluir um plano quando as metas forem atingidas. Os indicadores de prazo e progresso são atualizados após cada ação.</p>'+tableRows(['Plano / foco','Colaborador','Período','Progresso','Status','Prazo','Ação'],planRows)+'</div>';
+   bindInsert('employee_development_plans',p=>{if(p.due_date<p.start_date)throw new Error('O prazo final não pode ser anterior à data de início.');return {company_id:companyId,unit_id:unitId,employee_id:p.employee_id,title:p.title,focus_area:p.focus_area,goal:p.goal,action_steps:p.action_steps||null,success_metric:p.success_metric||null,start_date:p.start_date,due_date:p.due_date,manager_notes:p.manager_notes||null,employee_notes:p.employee_notes||null,created_by:session.user.id,status:'planned',progress_pct:0};});
+  }
+ }
  if(tab==='reviews'){
   const r=await load('performance_reviews','*,employees(full_name)');
   body=formCard('Registrar avaliação de desempenho',[field('employee_id','Colaborador','',true,emps.map(x=>[x.id,x.full_name])),field('period_start','Início do período','date',true),field('period_end','Fim do período','date',true),field('score','Nota (0 a 100)','number'),field('strengths','Pontos fortes'),field('improvement_points','Pontos a desenvolver'),field('action_plan','Plano de ação')])+'<div class="card section"><h3>Avaliações</h3>'+tableRows(['Colaborador','Período','Nota','Pontos fortes'],(r.data||[]).map(x=>'<tr><td>'+safe(x.employees?.full_name||'—')+'</td><td>'+fmtDate(x.period_start)+' a '+fmtDate(x.period_end)+'</td><td>'+safe(x.score??'—')+'</td><td>'+safe(x.strengths||'—')+'</td></tr>').join(''))+'</div>';
@@ -1696,6 +1721,14 @@ async function renderHR(app){
   const monthInput=app.querySelector('#evalMonth');if(monthInput)monthInput.addEventListener('change',()=>{window.gpHREvaluationMonth=monthInput.value||'';render()});
   const employeeInput=app.querySelector('#evalEmployee');if(employeeInput)employeeInput.addEventListener('change',()=>{window.gpHREvaluationEmployee=employeeInput.value||'all';render()});
   const csv=app.querySelector('#evalCsv');if(csv)csv.addEventListener('click',()=>{const cfg=window.gpHREvalReportConfig;if(!cfg)return;const rows=[['Data','Área','Funcionário','Avaliador','Percentual',...cfg.criteria.map(x=>x[1]),'Pontos fortes','Ação de melhoria','Prazo']];cfg.records.forEach(x=>{const vals=cfg.criteria.map(([k])=>x[k]===null||x[k]===undefined?'':x[k]),avg=vals.length===8?vals.reduce((s,v)=>s+Number(v),0)/8:null;rows.push([x.evaluation_date,cfg.label,x.employees?.full_name||'',x.reviewer_name||'',avg===null?'':(avg/5*100).toFixed(1),...vals,x.strengths_notes||'',x.improvement_action||'',x.action_deadline||''])});const csvText='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csvText],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='GestorPro_Avaliacoes_'+cfg.area+'_'+cfg.month+'.csv';a.click();URL.revokeObjectURL(url)});
+ }
+ if(tab==='development-plans'){
+  app.querySelectorAll('[data-plan-complete]').forEach(b=>b.addEventListener('click',async()=>{
+   if(!confirm('Confirmar a conclusão deste plano?'))return;
+   b.disabled=true;
+   const {error}=await supabase.from('employee_development_plans').update({status:'completed',progress_pct:100,completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',b.dataset.planComplete).eq('company_id',companyId).eq('unit_id',unitId);
+   if(error){b.disabled=false;alert('Não foi possível concluir: '+error.message);return} await render();
+  }));
  }
  app.querySelectorAll('[data-hr-tab]').forEach(b=>b.addEventListener('click',()=>{window.gpHRTab=b.dataset.hrTab;render()}));
  function bindInsert(tableName,build){
