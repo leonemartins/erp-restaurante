@@ -169,6 +169,58 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
 @media(min-width:761px){.gp-mobile-nav{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* GestorPro Mobile Premium v2 — interface mobile dedicada, desktop intacto */
+@media(max-width:760px){
+  #appView{display:block;min-height:100dvh}
+  #appView .sidebar{display:none!important}
+  #appView .main{width:100%;min-width:0;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  #appView .top{height:auto;min-height:62px;padding:10px 13px;gap:8px;align-items:center}
+  #appView #topTitle{font-size:14px;line-height:1.25;max-width:42%;white-space:normal}
+  #appView .topright{gap:6px;justify-content:flex-end;min-width:0;flex:1}
+  #appView .topright #unitSelect{max-width:118px;min-width:0;font-size:11px;padding:8px 5px;min-height:36px}
+  #appView .topright .theme-toggle{font-size:0!important;min-width:36px;width:36px;height:36px;padding:0!important}
+  #appView .topright .theme-toggle:after{content:'◐';font-size:17px}
+  #appView .topright #logoutBtn{font-size:11px;padding:8px 9px;min-height:36px}
+  #appView .topright #userLabel{display:none}
+  #appView .content{padding:15px 13px 24px;max-width:none}
+  #app .pagehead h1{font-size:22px}
+  #app .pagehead{gap:8px}
+  #app .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  #app .card{padding:14px;border-radius:13px}
+  #app .kpi{min-height:94px}
+  #app .kpi b{font-size:20px}
+  #app .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #app .toolbar button{width:100%;min-width:0;min-height:42px;white-space:normal}
+  #app input:not([type=checkbox]):not([type=radio]):not([type=file]),#app select,#app textarea{font-size:16px;min-height:44px}
+  #app button{min-height:40px}
+  #app .tablewrap{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  #app table{min-width:620px}
+  .gp-mobile-nav{padding:6px 7px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+  .gp-mobile-nav button{min-height:52px;font-size:10px!important}
+  .gp-mobile-nav button .gp-mobile-icon{font-size:19px}
+  .gp-mobile-nav button.active{color:#76571c!important;box-shadow:inset 0 0 0 1px #c7a45b55!important}
+  .gp-mobile-menu-backdrop{position:fixed;inset:0;z-index:1100;background:#0b1728a8;display:flex;align-items:flex-end;backdrop-filter:blur(3px)}
+  .gp-mobile-menu{width:100%;max-height:min(82dvh,720px);overflow:auto;background:var(--card);color:var(--text);border-radius:22px 22px 0 0;padding:12px 15px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 36px #08152630}
+  .gp-mobile-menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .gp-mobile-menu-head strong{font-size:16px;letter-spacing:.02em;color:var(--navy)}
+  .gp-mobile-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .gp-mobile-menu-grid button{display:flex;align-items:center;gap:9px;text-align:left;min-height:52px;padding:11px!important;background:color-mix(in srgb,var(--gold) 8%,var(--card))!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-size:12px!important;white-space:normal}
+  .gp-mobile-menu-grid button.active{border-color:var(--gold)!important;background:var(--gold-soft)!important}
+  .gp-mobile-menu-grid button .gp-menu-symbol{font-size:17px;flex:0 0 22px;text-align:center}
+  .gp-mobile-menu-section{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:14px 2px 8px}
+  html[data-theme="dark"] .gp-mobile-menu-head strong,body[data-theme="dark"] .gp-mobile-menu-head strong{color:var(--text)}
+}
+@media(max-width:380px){
+  #appView .top{padding:8px}
+  #appView #topTitle{max-width:34%;font-size:12px}
+  #appView .topright #unitSelect{max-width:100px}
+  #app .grid{grid-template-columns:1fr!important}
+  #app .toolbar{grid-template-columns:1fr}
+  .gp-mobile-menu-grid{grid-template-columns:1fr}
+}
+@media(min-width:761px){.gp-mobile-menu-backdrop{display:none!important}}
+
 </style>
 
 <meta name="theme-color" content="#101f35">
@@ -1951,48 +2003,41 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
 
 
 <script>
-/* Navegação móvel espelha os botões originais para manter permissões e eventos existentes. */
+/* GestorPro Mobile Premium v2 — atalhos inferiores e menu completo; navega pelos handlers originais. */
 (function(){
-  const shortcuts=[
-    {page:"dashboard",label:"Início",icon:"⌂"},
-    {page:"estoque",label:"Estoque",icon:"▣"},
-    {page:"compras",label:"Compras",icon:"🛒"},
-    {page:"recebimentos",label:"Receber",icon:"▤"},
-    {page:"rh",label:"Pessoas",icon:"♙"}
-  ];
-  function sync(){
-    const app=document.getElementById("appView");
-    const nav=document.getElementById("nav");
-    if(!app||!nav)return;
-    let bar=app.querySelector(".gp-mobile-nav");
-    if(!bar){bar=document.createElement("nav");bar.className="gp-mobile-nav";bar.setAttribute("aria-label","Atalhos principais");app.appendChild(bar);}
-    const available=shortcuts.filter(item=>{
-      const original=nav.querySelector('button[data-page="'+item.page+'"]');
-      return original&&!original.classList.contains("hidden");
-    });
-    bar.innerHTML=available.map(item=>'<button type="button" data-gp-mobile-page="'+item.page+'" aria-label="'+item.label+'"><span class="gp-mobile-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></button>').join("");
-    const active=nav.querySelector("button[data-page].active");
-    bar.querySelectorAll("[data-gp-mobile-page]").forEach(button=>{
-      const selected=!!active&&active.dataset.page===button.dataset.gpMobilePage;
-      button.classList.toggle("active",selected);
-      button.setAttribute("aria-current",selected?"page":"false");
-    });
-  }
-  document.addEventListener("click",event=>{
-    const button=event.target.closest("[data-gp-mobile-page]");
-    if(!button)return;
-    const original=document.querySelector('#nav button[data-page="'+button.dataset.gpMobilePage+'"]');
-    if(original&&!original.classList.contains("hidden"))original.click();
-  });
-  function init(){
-    const nav=document.getElementById("nav");
-    if(!nav)return;
-    sync();
-    new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
-    new MutationObserver(sync).observe(document.getElementById("appView"),{attributes:true,attributeFilter:["class"]});
-    window.addEventListener("resize",sync,{passive:true});
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ const shortcuts=[
+  {page:'dashboard',label:'Início',icon:'⌂'},
+  {page:'estoque',label:'Estoque',icon:'▣'},
+  {page:'compras',label:'Compras',icon:'🛒'},
+  {page:'recebimentos',label:'Receber',icon:'📦'},
+  {page:'__menu',label:'Mais',icon:'☰'}
+ ];
+ const sections=[
+  {title:'Gestão e operação',pages:['dashboard','cadastros','estoque','compras','recebimentos','custos','faturamento','nutricao','qualidade','manutencao','operacao']},
+  {title:'Pessoas e acompanhamento',pages:['rh','relatorios','alertas','aprovacoes','notificacoes']},
+  {title:'Administração',pages:['seguranca','ajuda']}
+ ];
+ function original(page){return document.querySelector('#nav button[data-page="'+page+'"]')}
+ function available(page){const b=original(page);return b&&!b.classList.contains('hidden')&&getComputedStyle(b).display!=='none'}
+ function closeMenu(){document.querySelector('.gp-mobile-menu-backdrop')?.remove()}
+ function openMenu(){
+  closeMenu();const backdrop=document.createElement('div');backdrop.className='gp-mobile-menu-backdrop';backdrop.setAttribute('role','presentation');
+  const panel=document.createElement('section');panel.className='gp-mobile-menu';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Todos os módulos');
+  const head=document.createElement('div');head.className='gp-mobile-menu-head';head.innerHTML='<strong>GESTORPRO · MÓDULOS</strong><button type="button" class="secondary" data-gp-menu-close aria-label="Fechar menu">Fechar ✕</button>';panel.appendChild(head);
+  sections.forEach(section=>{const items=section.pages.filter(available);if(!items.length)return;const label=document.createElement('div');label.className='gp-mobile-menu-section';label.textContent=section.title;panel.appendChild(label);const grid=document.createElement('div');grid.className='gp-mobile-menu-grid';items.forEach(page=>{const source=original(page),b=document.createElement('button');b.type='button';b.dataset.gpOpenPage=page;b.classList.toggle('active',source.classList.contains('active'));const symbol=(source.textContent.trim().match(/^.{1,2}/u)||['•'])[0];const title=source.textContent.replace(/^\s*[^\p{L}\p{N}]+\s*/u,'').trim();b.innerHTML='<span class="gp-menu-symbol" aria-hidden="true"></span><span></span>';b.querySelector('.gp-menu-symbol').textContent=symbol;b.querySelector('span:last-child').textContent=title;grid.appendChild(b)});panel.appendChild(grid)});
+  backdrop.appendChild(panel);document.getElementById('appView')?.appendChild(backdrop);
+  backdrop.addEventListener('click',e=>{if(e.target===backdrop||e.target.closest('[data-gp-menu-close]'))closeMenu()});
+  panel.querySelectorAll('[data-gp-open-page]').forEach(b=>b.addEventListener('click',()=>{const target=original(b.dataset.gpOpenPage);closeMenu();if(target&&!target.classList.contains('hidden'))target.click()}));
+ }
+ function sync(){
+  const app=document.getElementById('appView'),nav=document.getElementById('nav');if(!app||!nav)return;
+  let bar=app.querySelector('.gp-mobile-nav');if(!bar){bar=document.createElement('nav');bar.className='gp-mobile-nav';bar.setAttribute('aria-label','Navegação principal');app.appendChild(bar)}
+  bar.innerHTML=shortcuts.map(item=>'<button type="button" data-gp-mobile-page="'+item.page+'" aria-label="'+item.label+'"><span class="gp-mobile-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></button>').join('');
+  const active=nav.querySelector('button[data-page].active');bar.querySelectorAll('[data-gp-mobile-page]').forEach(b=>{const selected=b.dataset.gpMobilePage==='__menu'?false:!!active&&active.dataset.page===b.dataset.gpMobilePage;b.classList.toggle('active',selected);b.setAttribute('aria-current',selected?'page':'false')});
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-gp-mobile-page]');if(b){if(b.dataset.gpMobilePage==='__menu'){openMenu();return}const target=original(b.dataset.gpMobilePage);if(target&&!target.classList.contains('hidden'))target.click()}});
+ function init(){const nav=document.getElementById('nav'),app=document.getElementById('appView');if(!nav||!app)return;sync();new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',sync,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 
