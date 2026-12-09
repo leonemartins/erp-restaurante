@@ -402,35 +402,9 @@ async function renderPlatformStaff(){
 async function bootstrap(authSession=null){
  session=authSession||session;
  if(!session){show('authView');status('authStatus','Sessão não encontrada. Entre novamente.','red');return}
- status('authStatus','Validando acesso à plataforma...');
- let platformCheck;
- try{
-  const response=await fetch(SUPABASE_URL+'/functions/v1/platform-owner',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'bootstrap'}),cache:'no-store'});
-  const payload=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
-  platformCheck={data:payload,error:response.ok?null:{message:payload.error||('HTTP '+response.status)}};
- }catch(err){
-  show('authView');status('authStatus','Login realizado, mas não foi possível concluir a validação do portal: '+(err?.message||String(err)),'red');return;
- }
- const companyPortalMode=new URLSearchParams(location.search).get('portal')==='empresa';
- if(!companyPortalMode&&!platformCheck.error&&platformCheck.data?.authorized){
-  const p=platformCheck.data;
-  show('platformView');
-  $('platformUserLabel').textContent=p.profile?.email||session.user.email||'';
-  $('platformCompaniesCount').textContent=p.metrics?.companies==null?'—':Number(p.metrics.companies).toLocaleString('pt-BR');
-  $('platformStaffCount').textContent=p.metrics?.platformStaff==null?'—':Number(p.metrics.platformStaff).toLocaleString('pt-BR');
-  $('platformRoleLabel').textContent=p.profile?.role==='owner'?'Proprietário':'Administrador';
-  $('platformStatus').textContent='Acesso validado com segurança. Esta sessão está independente de qualquer empresa cliente.';
-  $('platformStatus').className='status green';
-  if(p.profile?.role==='owner')renderPlatformOnboarding();
-  if(p.profile?.role==='owner'||p.profile?.permissions?.billing===true)renderPlatformBilling();
-  if(p.profile?.role==='owner'||p.profile?.permissions?.companies===true)renderPlatformCompanies();
-
-  if(p.profile?.role==='owner'){
-   $('platformStaffPanel').innerHTML='<div class="card section"><h3>Equipe GestorPro</h3><p class="muted">Carregando administradores...</p></div>';
-   renderPlatformStaff().catch(err=>{const root=$('platformStaffPanel');if(root)root.innerHTML='<div class="card section"><div class="status red">Não foi possível carregar a equipe: '+safe(err?.message||String(err))+'</div></div>'});
-  }else $('platformStaffPanel').innerHTML='<div class="card section"><h3>Área administrativa</h3><p class="muted">Seu acesso está limitado às permissões concedidas pelo proprietário.</p></div>';
-  return;
- }
+ status('authStatus','Validando acesso à empresa...');
+ // O GestorPro utiliza exclusivamente o Portal da Empresa. A Central do Proprietário
+ // não participa mais do fluxo de autenticação nem do direcionamento após o login.
  const {data:mem,error}=await supabase.from('company_memberships').select('company_id,role,status,module_permissions,companies(id,name,owner_id)').eq('user_id',session.user.id);
  if(error){show('authView');status('authStatus','Não foi possível carregar seu acesso: '+error.message,'red');return}
  memberships=mem||[];
