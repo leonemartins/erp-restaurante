@@ -404,6 +404,31 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
  #appView .main{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))!important}
 }
 
+
+/* Avaliações: cada seção abre isoladamente em cartão */
+.gp-eval-section-launcher{margin:16px 0}
+.gp-eval-section-launcher>h2{font-size:22px;margin:0 0 12px}
+.gp-eval-section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.gp-eval-section-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:126px;padding:15px!important;text-align:left;white-space:normal;background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:15px!important;box-shadow:0 4px 14px #07182b16!important}
+.gp-eval-section-card.active{border:2px solid var(--gold)!important;background:var(--gold-soft)!important}
+.gp-eval-section-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--gold) 16%,var(--card));font-size:26px}
+.gp-eval-section-title{font-size:16px;font-weight:850;line-height:1.35}
+.gp-eval-section-hint{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;font-size:13px;color:var(--muted)}
+.gp-eval-section-hint b{font-size:20px;color:var(--gold)}
+.gp-eval-area-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important}
+.gp-eval-area-grid button{min-height:68px!important;border-radius:13px!important;font-size:16px!important;font-weight:850!important}
+#app [data-gp-eval-panel][hidden]{display:none!important}
+@media(max-width:760px), (max-device-width:760px){
+ .gp-eval-section-launcher>h2{font-size:24px}
+ .gp-eval-section-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .gp-eval-section-card{min-height:140px;padding:15px!important}
+ .gp-eval-section-icon{width:52px;height:52px;font-size:30px}
+ .gp-eval-section-title{font-size:17px}
+ .gp-eval-section-hint{font-size:14px}
+ .gp-eval-area-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gp-eval-area-grid button{font-size:17px!important;min-height:76px!important}
+}
+
 </style>
 
 <meta name="theme-color" content="#101f35">
@@ -1967,6 +1992,24 @@ async function renderHR(app){
  }
 
  app.innerHTML=header+body;
+ if(tab==='daily-evaluations'){
+  const panels=[...app.querySelectorAll('.card.section')].filter(el=>el.querySelector('h3'));
+  if(panels.length){
+   const launcher=document.createElement('section');launcher.className='gp-eval-section-launcher';
+   const title=document.createElement('h2');title.textContent='Seções da avaliação';launcher.appendChild(title);
+   const grid=document.createElement('div');grid.className='gp-eval-section-grid';
+   const icons=['⚙️','✍️','🏆','📈','📊','📤','📑'];
+   panels.forEach((panel,index)=>{
+    const heading=panel.querySelector('h3');const label=(heading?.textContent||'Seção').trim();
+    panel.dataset.gpEvalPanel=String(index);panel.hidden=index!==0;
+    const card=document.createElement('button');card.type='button';card.className='gp-eval-section-card'+(index===0?' active':'');card.innerHTML='<span class="gp-eval-section-icon">'+(icons[index]||'▦')+'</span><span class="gp-eval-section-title"></span><span class="gp-eval-section-hint">Abrir seção <b>→</b></span>';card.querySelector('.gp-eval-section-title').textContent=label;card.dataset.gpEvalOpen=String(index);grid.appendChild(card);
+   });
+   launcher.appendChild(grid);panels[0].before(launcher);
+   grid.addEventListener('click',e=>{const card=e.target.closest('[data-gp-eval-open]');if(!card)return;const selected=card.dataset.gpEvalOpen;panels.forEach((panel,index)=>panel.hidden=String(index)!==selected);grid.querySelectorAll('.gp-eval-section-card').forEach(btn=>btn.classList.toggle('active',btn===card));panels[Number(selected)]?.scrollIntoView({behavior:'smooth',block:'start'})});
+  }
+  const areaToolbar=app.querySelector('.toolbar:has([data-eval-area])');
+  if(areaToolbar)areaToolbar.classList.add('gp-eval-area-grid');
+ }
  if(tab==='daily-evaluations'&&['admin','manager'].includes(currentRole)){
   const evalForm=app.querySelector('#hrForm');
   if(evalForm)evalForm.addEventListener('submit',async e=>{
