@@ -301,6 +301,76 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
  #app .toolbar:has([data-tab]),#app .toolbar:has([data-stock-tab]),#app .toolbar:has([data-purchase-tab]),#app .toolbar:has([data-cost-tab]),#app .toolbar:has([data-maint-tab]){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* GestorPro Mobile Premium v4 — início único e tipografia ampliada */
+@media(max-width:760px), (max-device-width:760px){
+  /* Barra inferior com apenas o botão Início, centralizado */
+  #appView .gp-mobile-nav{
+    justify-content:center!important;align-items:center!important;
+    min-height:82px!important;padding:8px 12px calc(9px + env(safe-area-inset-bottom,0px))!important;
+    gap:0!important
+  }
+  #appView .gp-mobile-nav button[data-gp-mobile-page="dashboard"]{
+    flex:0 0 190px!important;width:190px!important;max-width:72vw!important;
+    min-height:64px!important;display:flex!important;flex-direction:row!important;
+    justify-content:center!important;align-items:center!important;gap:13px!important;
+    padding:12px 22px!important;border-radius:16px!important;
+    background:linear-gradient(135deg,#d9b66d,#f0d18a)!important;
+    color:#17283d!important;border:1px solid #f4d996!important;
+    box-shadow:0 5px 18px #0003,inset 0 1px #fff8!important;
+    font-size:18px!important;font-weight:900!important;letter-spacing:.06em!important
+  }
+  #appView .gp-mobile-nav button[data-gp-mobile-page="dashboard"] .gp-mobile-icon{
+    display:inline-block!important;font-size:31px!important;line-height:1!important
+  }
+  #appView .gp-mobile-nav button[data-gp-mobile-page="dashboard"] span:last-child{
+    font-size:18px!important;font-weight:900!important
+  }
+  /* Tipografia e controles maiores em todos os módulos */
+  #appView #app{font-size:17px!important}
+  #appView #app h1{font-size:27px!important;line-height:1.25}
+  #appView #app h2{font-size:23px!important;line-height:1.3}
+  #appView #app h3{font-size:20px!important;line-height:1.35}
+  #appView #app p,#appView #app label,#appView #app .muted,
+  #appView #app .sub,#appView #app small{font-size:15px!important;line-height:1.5}
+  #appView #app button,#appView #app [role="button"]{
+    font-size:16px!important;line-height:1.3;min-height:50px!important;
+    padding:12px 15px!important
+  }
+  #appView #app .gp-topic-toggle{font-size:15px!important;min-height:44px!important}
+  /* Cartões de módulos, submódulos e abas */
+  #appView .gp-module-card{min-height:146px!important;padding:16px!important;gap:11px!important}
+  #appView .gp-module-card-icon{width:50px!important;height:50px!important;font-size:29px!important}
+  #appView .gp-module-card-title{font-size:17px!important;line-height:1.35}
+  #appView .gp-module-card-hint{font-size:13px!important}
+  #appView .gp-module-card-hint b{font-size:22px!important}
+  #appView .gp-hr-tab-card{min-height:136px!important;padding:15px!important;gap:10px!important}
+  #appView .gp-hr-tab-icon{width:46px!important;height:46px!important;font-size:26px!important}
+  #appView .gp-hr-tab-label{font-size:15px!important;line-height:1.35}
+  #appView .gp-hr-tab-hint{font-size:12px!important}
+  #appView .gp-hr-tab-hint b{font-size:20px!important}
+  #appView #app .toolbar button,
+  #appView #app [data-tab],#appView #app [data-stock-tab],
+  #appView #app [data-purchase-tab],#appView #app [data-cost-tab],
+  #appView #app [data-hr-tab],#appView #app [data-maint-tab]{
+    min-height:72px!important;padding:14px!important;font-size:15px!important;
+    line-height:1.35;white-space:normal!important
+  }
+  #appView #app input:not([type=checkbox]):not([type=radio]):not([type=file]),
+  #appView #app select,#appView #app textarea{
+    font-size:17px!important;min-height:50px!important
+  }
+  #appView #app .card{padding:17px!important}
+  #appView #app .kpi small{font-size:14px!important}
+  #appView #app .kpi b{font-size:24px!important}
+  #appView .main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:380px), (max-device-width:380px){
+  #appView .gp-mobile-nav button[data-gp-mobile-page="dashboard"]{min-height:60px!important;font-size:17px!important}
+  #appView .gp-module-card-title{font-size:16px!important}
+  #appView .gp-hr-tab-label{font-size:14px!important}
+}
+
 </style>
 
 <meta name="theme-color" content="#101f35">
@@ -2096,11 +2166,7 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
 /* GestorPro Mobile Premium v2 — atalhos inferiores e menu completo; navega pelos handlers originais. */
 (function(){
  const shortcuts=[
-  {page:'dashboard',label:'Início',icon:'⌂'},
-  {page:'estoque',label:'Estoque',icon:'▣'},
-  {page:'compras',label:'Compras',icon:'🛒'},
-  {page:'recebimentos',label:'Receber',icon:'📦'},
-  {page:'__menu',label:'Mais',icon:'☰'}
+  {page:'dashboard',label:'INÍCIO',icon:'⌂'}
  ];
  const sections=[
   {title:'Gestão e operação',pages:['dashboard','cadastros','estoque','compras','recebimentos','custos','faturamento','nutricao','qualidade','manutencao','operacao']},
