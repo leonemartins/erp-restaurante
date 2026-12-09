@@ -133,6 +133,13 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
  #app .field{margin:10px 0}
 }
 
+
+/* GestorPro — tópicos recolhíveis em todas as abas */
+#app .gp-topic-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#app .gp-topic-toggle{flex:0 0 auto;padding:6px 10px!important;min-height:30px!important;font-size:11px!important;font-weight:750;border:1px solid var(--line)!important;background:var(--gold-soft)!important;color:var(--text)!important;box-shadow:none!important}
+#app .gp-topic-toggle:hover{background:var(--gold)!important;color:#17283d!important}
+#app [data-gp-topic-folded="true"]>[data-gp-topic-content]{display:none!important}
+#app [data-gp-topic-folded="true"]>.gp-topic-heading{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -1806,5 +1813,43 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
   if(statusEl){statusEl.textContent='Falha ao iniciar o GestorPro: '+(bootError&&bootError.message?bootError.message:String(bootError));statusEl.className='status red';}
   window.__gestorProModuleLoaded=true;
 });
+
+/* gp-topic-collapse-v1: recolher/expandir cada tópico sem afetar seus formulários ou dados */
+(function(){
+  function initTopicCollapse(){
+    const root=document.getElementById('app');
+    if(!root||root.dataset.gpTopicCollapseReady==='1')return;
+    root.dataset.gpTopicCollapseReady='1';
+    function decorate(){
+      root.querySelectorAll('.section,.card').forEach(box=>{
+        if(box.dataset.gpTopicReady==='1')return;
+        const heading=Array.from(box.children).find(el=>/^H[23]$/.test(el.tagName));
+        if(!heading)return;
+        box.dataset.gpTopicReady='1';
+        heading.classList.add('gp-topic-heading');
+        const btn=document.createElement('button');
+        btn.type='button';btn.className='gp-topic-toggle secondary';
+        btn.textContent='− Minimizar';
+        btn.setAttribute('aria-expanded','true');
+        btn.setAttribute('aria-label','Minimizar tópico '+(heading.textContent||''));
+        heading.appendChild(btn);
+        Array.from(box.children).forEach(el=>{
+          if(el!==heading){el.dataset.gpTopicContent='1';}
+        });
+        btn.addEventListener('click',()=>{
+          const folded=box.dataset.gpTopicFolded!=='true';
+          box.dataset.gpTopicFolded=folded?'true':'false';
+          btn.textContent=folded?'+ Expandir':'− Minimizar';
+          btn.setAttribute('aria-expanded',folded?'false':'true');
+          btn.setAttribute('aria-label',(folded?'Expandir':'Minimizar')+' tópico '+(heading.textContent||''));
+        });
+      });
+    }
+    decorate();
+    new MutationObserver(decorate).observe(root,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initTopicCollapse,{once:true});
+  else initTopicCollapse();
+})();
 </script>
 </body></html>
