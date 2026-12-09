@@ -1,5 +1,5 @@
 /* GestorPro PWA service worker — cache somente do shell estático do aplicativo. */
-const CACHE_NAME = "gestorpro-shell-v5";
+const CACHE_NAME = "gestorpro-shell-v6";
 const APP_SHELL = ["./index.html", "./manifest.webmanifest", "./icons/gestorpro.svg"];
 
 self.addEventListener("install", (event) => {
