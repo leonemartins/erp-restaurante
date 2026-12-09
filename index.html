@@ -2286,4 +2286,77 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
 })();
 </script>
 
-</body></html>
+
+<script>
+/* GestorPro — navegação universal por cartões, com telas independentes em todos os módulos. */
+(function(){
+ if(window.__gpUniversalSectionNavigation)return;
+ window.__gpUniversalSectionNavigation=true;
+ const selectors=['[data-tab]','[data-stock-tab]','[data-purchase-tab]','[data-cost-tab]','[data-hr-tab]','[data-maint-tab]'];
+ const state=new Map();
+ const keyOf=(group,attr)=>{const page=document.querySelector('#nav button[data-page].active')?.dataset.page||'dashboard';return page+'|'+attr+'|'+(group.dataset.gpNavKey||'main')};
+ function navGroup(button){return button.closest('.gp-hr-tab-grid,.toolbar,.authactions')||button.parentElement}
+ function hideContent(group,hide){
+  let node=group?.nextElementSibling;
+  while(node){
+   if(node.matches('[data-gp-section-back]')){node.hidden=hide;node=node.nextElementSibling;continue;}
+   if(hide){node.dataset.gpSectionHidden='1';node.hidden=true;}
+   else if(node.dataset.gpSectionHidden==='1'){node.hidden=false;delete node.dataset.gpSectionHidden;}
+   node=node.nextElementSibling;
+  }
+ }
+ function decorate(){
+  const app=document.getElementById('app');if(!app)return;
+  const groups=new Set();
+  selectors.forEach(sel=>app.querySelectorAll(sel).forEach(btn=>{const g=navGroup(btn);if(g)groups.add(g)}));
+  groups.forEach(group=>{
+   const button=group.querySelector(selectors.join(','));
+   if(!button)return;
+   if(!group.dataset.gpNavKey)group.dataset.gpNavKey=String([...groups].indexOf(group));
+   const attr=selectors.find(sel=>button.matches(sel))?.slice(6,-1)||'tab';
+   const key=keyOf(group,attr);
+   let back=group.nextElementSibling?.matches('[data-gp-section-back]')?group.nextElementSibling:null;
+   if(!back){
+    back=document.createElement('button');back.type='button';back.className='secondary gp-section-back';back.dataset.gpSectionBack='1';back.textContent='← Voltar às seções';
+    group.insertAdjacentElement('afterend',back);
+    back.addEventListener('click',()=>{
+     state.set(key,false);group.hidden=false;back.hidden=true;hideContent(group,true);
+     group.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+   }
+   const open=state.get(key)===true;
+   group.classList.add('gp-section-card-grid');
+   group.hidden=open?true:false;
+   back.hidden=!open;
+   hideContent(group,!open);
+   group.querySelectorAll('button').forEach(card=>{card.classList.add('gp-section-card');card.setAttribute('aria-label',(card.textContent||'Abrir seção').trim())});
+  });
+ }
+ document.addEventListener('click',e=>{
+  const pageButton=e.target.closest('#nav button[data-page]');
+  if(pageButton){state.clear();return}
+  const b=e.target.closest(selectors.join(','));
+  if(!b)return;
+  const group=navGroup(b);if(!group)return;
+  if(!group.dataset.gpNavKey)group.dataset.gpNavKey='main';
+  const attr=selectors.find(sel=>b.matches(sel))?.slice(6,-1)||'tab';
+  state.set(keyOf(group,attr),true);
+ },true);
+ const start=()=>{const app=document.getElementById('app');if(!app)return;const observer=new MutationObserver(()=>decorate());observer.observe(app,{childList:true,subtree:true});decorate()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+<style>
+/* GestorPro — navegação universal por cartões */
+#app .gp-section-card-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px!important;margin:0 0 18px}
+#app .gp-section-card{display:flex!important;align-items:center;justify-content:flex-start;min-height:78px!important;padding:15px!important;border-radius:14px!important;font-size:16px!important;font-weight:800!important;line-height:1.35;white-space:normal!important;text-align:left;box-shadow:0 3px 12px #07182b18!important}
+#app .gp-section-back{display:block;width:100%;min-height:48px;margin:0 0 15px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:800}
+#app [data-gp-section-back][hidden]{display:none!important}
+#app [hidden]{display:none!important}
+@media(max-width:760px),(max-device-width:760px){
+ #app .gp-section-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+ #app .gp-section-card{min-height:104px!important;padding:15px!important;font-size:17px!important}
+ #app .gp-section-back{min-height:54px;font-size:17px}
+}
+</style>
+\n</body></html>
