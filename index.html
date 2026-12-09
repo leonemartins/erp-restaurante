@@ -1519,8 +1519,8 @@ async function renderQualityReports(app){
 }
 
 async function renderHR(app){
- const tabs=[['overview','Painel RH'],['employees','Colaboradores'],['positions','Cargos'],['schedules','Jornadas'],['assignments','Escalas'],['timeclock','Ponto'],['occurrences','Ocorrências'],['leaves','Afastamentos'],['overtime','Horas extras'],['contracts','Contratos'],['daily-evaluations','Avaliações diárias'],['development-plans','Plano de desenvolvimento'],['reviews','Avaliações gerais']];
- let tab=window.gpHRTab||'overview';
+ const tabs=[['overview','Painel RH'],['employees','Colaboradores'],['positions','Cargos'],['schedules','Jornadas'],['assignments','Escalas'],['timeclock','Ponto'],['occurrences','Ocorrências'],['leaves','Afastamentos'],['overtime','Horas extras'],['contracts','Contratos'],['daily-evaluations','Avaliações de desempenho'],['development-plans','Plano de desenvolvimento'],];
+ let tab=window.gpHRTab||'overview';if(tab==='reviews')tab='daily-evaluations';
  const fmtDate=v=>v?new Date(v+'T00:00:00').toLocaleDateString('pt-BR'):'—';
  const fmtDateTime=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
  const empRes=await supabase.from('employees').select('id,full_name,employee_code,employment_status,position_id,shift_schedule,hire_date').eq('company_id',companyId).eq('unit_id',unitId).order('full_name').limit(500);
@@ -1679,11 +1679,7 @@ async function renderHR(app){
    bindInsert('employee_development_plans',p=>{if(p.due_date<p.start_date)throw new Error('O prazo final não pode ser anterior à data de início.');return {company_id:companyId,unit_id:unitId,employee_id:p.employee_id,title:p.title,focus_area:p.focus_area,goal:p.goal,action_steps:p.action_steps||null,success_metric:p.success_metric||null,start_date:p.start_date,due_date:p.due_date,manager_notes:p.manager_notes||null,employee_notes:p.employee_notes||null,created_by:session.user.id,status:'planned',progress_pct:0};});
   }
  }
- if(tab==='reviews'){
-  const r=await load('performance_reviews','*,employees(full_name)');
-  body=formCard('Registrar avaliação de desempenho',[field('employee_id','Colaborador','',true,emps.map(x=>[x.id,x.full_name])),field('period_start','Início do período','date',true),field('period_end','Fim do período','date',true),field('score','Nota (0 a 100)','number'),field('strengths','Pontos fortes'),field('improvement_points','Pontos a desenvolver'),field('action_plan','Plano de ação')])+'<div class="card section"><h3>Avaliações</h3>'+tableRows(['Colaborador','Período','Nota','Pontos fortes'],(r.data||[]).map(x=>'<tr><td>'+safe(x.employees?.full_name||'—')+'</td><td>'+fmtDate(x.period_start)+' a '+fmtDate(x.period_end)+'</td><td>'+safe(x.score??'—')+'</td><td>'+safe(x.strengths||'—')+'</td></tr>').join(''))+'</div>';
-  bindInsert('performance_reviews',p=>({company_id:companyId,unit_id:unitId,employee_id:p.employee_id,reviewer_id:session.user.id,period_start:p.period_start,period_end:p.period_end,score:p.score===''?null:Number(p.score),strengths:p.strengths||null,improvement_points:p.improvement_points||null,action_plan:p.action_plan||null}));
- }
+
  app.innerHTML=header+body;
  if(tab==='daily-evaluations'&&['admin','manager'].includes(currentRole)){
   const evalForm=app.querySelector('#hrForm');
