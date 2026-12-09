@@ -140,6 +140,35 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
 #app .gp-topic-toggle:hover{background:var(--gold)!important;color:#17283d!important}
 #app [data-gp-topic-folded="true"]>[data-gp-topic-content]{display:none!important}
 #app [data-gp-topic-folded="true"]>.gp-topic-heading{margin-bottom:0}
+
+/* GestorPro PWA — navegação rápida para telas móveis */
+.gp-mobile-nav{display:none}
+@media(max-width:760px){
+  #appView .main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  #appView .content{padding-bottom:22px}
+  .gp-mobile-nav{
+    position:fixed;z-index:1000;left:0;right:0;bottom:0;
+    display:flex;align-items:stretch;justify-content:space-around;gap:3px;
+    padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));
+    background:color-mix(in srgb,var(--card) 94%,transparent);
+    border-top:1px solid var(--line);box-shadow:0 -5px 22px #10233b12;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+  }
+  .gp-mobile-nav button{
+    flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;padding:7px 3px!important;min-height:48px;border-radius:10px!important;
+    background:transparent!important;color:var(--muted)!important;box-shadow:none!important;
+    font-size:10px!important;font-weight:750;line-height:1.15;white-space:nowrap
+  }
+  .gp-mobile-nav button .gp-mobile-icon{font-size:17px;line-height:1.1}
+  .gp-mobile-nav button.active{background:var(--gold-soft)!important;color:var(--text)!important}
+  .gp-mobile-nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  html[data-theme="dark"] .gp-mobile-nav,body[data-theme="dark"] .gp-mobile-nav{background:#172333ed;border-color:var(--line)}
+  .topright [data-gp-install]{padding:8px 9px!important;font-size:11px!important}
+}
+@media(min-width:761px){.gp-mobile-nav{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 
 <meta name="theme-color" content="#101f35">
@@ -1912,6 +1941,53 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
   else addInstallButtons();
   var observer = new MutationObserver(addInstallButtons);
   observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+
+<script>
+/* Navegação móvel espelha os botões originais para manter permissões e eventos existentes. */
+(function(){
+  const shortcuts=[
+    {page:"dashboard",label:"Início",icon:"⌂"},
+    {page:"estoque",label:"Estoque",icon:"▣"},
+    {page:"compras",label:"Compras",icon:"🛒"},
+    {page:"recebimentos",label:"Receber",icon:"▤"},
+    {page:"rh",label:"Pessoas",icon:"♙"}
+  ];
+  function sync(){
+    const app=document.getElementById("appView");
+    const nav=document.getElementById("nav");
+    if(!app||!nav)return;
+    let bar=app.querySelector(".gp-mobile-nav");
+    if(!bar){bar=document.createElement("nav");bar.className="gp-mobile-nav";bar.setAttribute("aria-label","Atalhos principais");app.appendChild(bar);}
+    const available=shortcuts.filter(item=>{
+      const original=nav.querySelector('button[data-page="'+item.page+'"]');
+      return original&&!original.classList.contains("hidden");
+    });
+    bar.innerHTML=available.map(item=>'<button type="button" data-gp-mobile-page="'+item.page+'" aria-label="'+item.label+'"><span class="gp-mobile-icon" aria-hidden="true">'+item.icon+'</span><span>'+item.label+'</span></button>').join("");
+    const active=nav.querySelector("button[data-page].active");
+    bar.querySelectorAll("[data-gp-mobile-page]").forEach(button=>{
+      const selected=!!active&&active.dataset.page===button.dataset.gpMobilePage;
+      button.classList.toggle("active",selected);
+      button.setAttribute("aria-current",selected?"page":"false");
+    });
+  }
+  document.addEventListener("click",event=>{
+    const button=event.target.closest("[data-gp-mobile-page]");
+    if(!button)return;
+    const original=document.querySelector('#nav button[data-page="'+button.dataset.gpMobilePage+'"]');
+    if(original&&!original.classList.contains("hidden"))original.click();
+  });
+  function init(){
+    const nav=document.getElementById("nav");
+    if(!nav)return;
+    sync();
+    new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
+    new MutationObserver(sync).observe(document.getElementById("appView"),{attributes:true,attributeFilter:["class"]});
+    window.addEventListener("resize",sync,{passive:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 </script>
 
