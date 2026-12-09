@@ -1826,12 +1826,13 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
         const heading=Array.from(box.children).find(el=>/^H[23]$/.test(el.tagName));
         if(!heading)return;
         box.dataset.gpTopicReady='1';
+        box.dataset.gpTopicFolded='true';
         heading.classList.add('gp-topic-heading');
         const btn=document.createElement('button');
         btn.type='button';btn.className='gp-topic-toggle secondary';
-        btn.textContent='− Minimizar';
-        btn.setAttribute('aria-expanded','true');
-        btn.setAttribute('aria-label','Minimizar tópico '+(heading.textContent||''));
+        btn.textContent='+ Expandir';
+        btn.setAttribute('aria-expanded','false');
+        btn.setAttribute('aria-label','Expandir tópico '+(heading.textContent||''));
         heading.appendChild(btn);
         Array.from(box.children).forEach(el=>{
           if(el!==heading){el.dataset.gpTopicContent='1';}
