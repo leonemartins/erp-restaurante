@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "GestorPro ERP Restaurante",
+  "short_name": "GestorPro",
+  "description": "Gestão integrada para restaurantes.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#f4f6f9",
+  "theme_color": "#101f35",
+  "icons": [
+    {
+      "src": "./icons/gestorpro.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
