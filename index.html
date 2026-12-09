@@ -282,6 +282,25 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
  #app [data-tab],#app [data-stock-tab],#app [data-purchase-tab],#app [data-cost-tab],#app [data-hr-tab],#app [data-maint-tab]{min-height:62px;font-size:13px!important}
 }
 
+
+/* Abas de todos os módulos em cartões navegáveis */
+.gp-hr-tab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin:0 0 18px}
+.gp-hr-tab-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:116px;padding:13px!important;text-align:left;white-space:normal;background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 3px 12px #07182b12!important}
+.gp-hr-tab-card.active{border:1.5px solid var(--gold)!important;background:var(--gold-soft)!important;box-shadow:inset 0 0 0 1px #c7a45b33,0 4px 14px #07182b12!important}
+.gp-hr-tab-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--gold) 15%,var(--card));font-size:20px}
+.gp-hr-tab-label{font-size:13px;font-weight:800;line-height:1.3}
+.gp-hr-tab-hint{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;color:var(--muted);font-size:11px}
+.gp-hr-tab-hint b{font-size:16px;color:var(--gold)}
+#app .toolbar:has([data-tab]),#app .toolbar:has([data-stock-tab]),#app .toolbar:has([data-purchase-tab]),#app .toolbar:has([data-cost-tab]),#app .toolbar:has([data-maint-tab]){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px!important}
+#app [data-tab],#app [data-stock-tab],#app [data-purchase-tab],#app [data-cost-tab],#app [data-maint-tab]{display:flex;align-items:center;justify-content:center;min-height:64px!important;padding:12px!important;border-radius:13px!important;white-space:normal!important;font-size:13px!important;font-weight:750!important}
+@media(max-width:760px), (max-device-width:760px){
+ .gp-hr-tab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .gp-hr-tab-card{min-height:108px;padding:11px!important}
+ .gp-hr-tab-label{font-size:12px}
+ .gp-hr-tab-hint{font-size:10px}
+ #app .toolbar:has([data-tab]),#app .toolbar:has([data-stock-tab]),#app .toolbar:has([data-purchase-tab]),#app .toolbar:has([data-cost-tab]),#app .toolbar:has([data-maint-tab]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 
 <meta name="theme-color" content="#101f35">
@@ -1692,7 +1711,7 @@ async function renderHR(app){
  const emps=empRes.data||[], active=emps.filter(e=>e.employment_status==='active').length;
  const empOpts=emps.map(e=>'<option value="'+e.id+'">'+safe(e.full_name)+' · '+safe(e.employee_code||'sem matrícula')+'</option>').join('');
  const load=async(table,cols='*',limit=300)=>{const r=await supabase.from(table).select(cols).eq('company_id',companyId).eq('unit_id',unitId).order('created_at',{ascending:false}).limit(limit);return r};
- const header='<div class="pagehead"><div><h1>Recursos Humanos</h1><div class="sub">Gestão de pessoas, jornadas, frequência e desenvolvimento · '+safe(units.find(u=>u.id===unitId)?.name||'')+'</div></div><span class="pill">'+active+' colaboradores ativos</span></div><div class="toolbar" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px">'+tabs.map(([k,l])=>'<button type="button" class="'+(tab===k?'':'secondary')+'" data-hr-tab="'+k+'">'+l+'</button>').join('')+'</div>';
+ const header='<div class="pagehead"><div><h1>Recursos Humanos</h1><div class="sub">Gestão de pessoas, jornadas, frequência e desenvolvimento · '+safe(units.find(u=>u.id===unitId)?.name||'')+'</div></div><span class="pill">'+active+' colaboradores ativos</span></div><div class="gp-hr-tab-grid">'+tabs.map(([k,l])=>{const icons={overview:'📊',employees:'👥',positions:'🧑‍💼',schedules:'🕒',assignments:'📅',timeclock:'⏱️',occurrences:'⚠️',leaves:'🏥',overtime:'⌛',contracts:'📄','daily-evaluations':'⭐','development-plans':'🎯'};return '<button type="button" class="gp-hr-tab-card '+(tab===k?'active':'')+'" data-hr-tab="'+k+'"><span class="gp-hr-tab-icon">'+icons[k]+'</span><span class="gp-hr-tab-label">'+l+'</span><span class="gp-hr-tab-hint">Abrir seção <b>→</b></span></button>'}).join('')+'</div>';
  const field=(name,label,type='text',required=false,opts=null,value='')=>{const req=required?'required':'';const control=opts?`<select name="${name}" ${req}>${opts.map(o=>`<option value="${o[0]}" ${String(value)===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input name="${name}" type="${type}" value="${safe(value)}" ${req}>`;return `<div class="field"><label>${label}${required?' *':''}</label>${control}</div>`;};
  const formCard=(title,fields,button='Salvar')=>'<div class="card section"><h3>'+title+'</h3><form id="hrForm"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+fields.join('')+'</div><div class="authactions"><button type="submit">'+button+'</button><button type="reset" class="secondary">Limpar</button></div><div id="hrStatus" class="status"></div></form></div>';
  const tableRows=(heads,rows)=>'<div class="tablewrap"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'+ (rows?'':'<div class="empty">Nenhum registro encontrado.</div>')+'</div>';
