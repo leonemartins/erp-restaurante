@@ -17,7 +17,7 @@
 
   function visibleModules() {
     return [...nav.querySelectorAll('button[data-page]')]
-      .filter(b => !b.classList.contains('hidden') && b.offsetParent !== null)
+      .filter(b => !b.classList.contains('hidden'))
       .map(b => ({ key: b.dataset.page, label: b.textContent.replace(/\s+/g, ' ').trim(), button: b }));
   }
   function iconFor(label) {
@@ -99,7 +99,7 @@
   function settleModule(module, token) {
     if (token !== generation) return;
     const tabs = [...app.querySelectorAll(tabSelector)]
-      .filter(b => b.offsetParent !== null && b.textContent.trim())
+      .filter(b => !b.classList.contains('hidden') && b.textContent.trim())
       .filter((b, i, a) => a.findIndex(x => x.textContent.trim() === b.textContent.trim()) === i);
     if (tabs.length > 0) {
       moduleCards = tabs.map(button => ({
@@ -180,7 +180,8 @@
   else mq.addListener(e => setMobileMode(e.matches));
   const viewObserver = new MutationObserver(() => {
     if (!appView.classList.contains('hidden') && mq.matches) {
-      if (!appView.classList.contains('gp-mobile-mode')) setMobileMode(true);
+      if (!appView.classList.contains('gp-mobile-mode')) appView.classList.add('gp-mobile-mode');
+      showHome();
     }
   });
   viewObserver.observe(appView, { attributes: true, attributeFilter: ['class'] });
