@@ -151,6 +151,7 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GestorPro">
 
+<link rel="stylesheet" href="./mobile-app.css">
 </head>
 <body>
 <div id="authView" class="authwrap"><div class="authcard">
@@ -1915,4 +1916,5 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
 })();
 </script>
 
+<script src="./mobile-app.js" defer></script>
 </body></html>
