@@ -121,6 +121,7 @@
     if (app) app.style.display = 'none';
   }
   function showHome() {
+    syncMobileUnitSelect();
     if (featureBar) featureBar.style.display = 'none';
     generation++;
     activeModule = null;
@@ -212,6 +213,7 @@
     }
     showHome();
   }
+  window.addEventListener('gp-units-loaded', syncMobileUnitSelect);
   if (mq.addEventListener) mq.addEventListener('change', e => setMobileMode(e.matches));
   else mq.addListener(e => setMobileMode(e.matches));
   const viewObserver = new MutationObserver(() => {

@@ -444,7 +444,7 @@ html[data-theme="dark"] #app .empty,body[data-theme="dark"] #app .empty{backgrou
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GestorPro">
 
-  <link rel="stylesheet" href="./mobile-app.css">
+  <link rel="stylesheet" href="./mobile-app.css?v=18">
 </head>
 <body>
 <div id="authView" class="authwrap"><div class="authcard">
@@ -731,7 +731,7 @@ async function bootstrap(authSession=null){
 }
 $('setupForm').addEventListener('submit',async e=>{e.preventDefault();if(!session){show('authView');return}status('setupStatus','Criando empresa...');const name=$('companyName').value.trim(),unitName=$('unitName').value.trim();const {data:company,error:ce}=await supabase.from('companies').insert({name,owner_id:session.user.id}).select('id,name').single();if(ce){status('setupStatus','Erro ao criar empresa: '+ce.message,'red');return}const {error:me}=await supabase.from('company_memberships').insert({company_id:company.id,user_id:session.user.id,role:'admin'});if(me){status('setupStatus','Empresa criada, mas não foi possível criar seu vínculo de administrador: '+me.message+'. Não tente criar outra empresa; peça suporte para corrigir o vínculo.','red');return}const {error:ue}=await supabase.from('units').insert({company_id:company.id,name:unitName,active:true});if(ue){status('setupStatus','Empresa e administrador criados, mas houve erro ao criar a unidade: '+ue.message+'. Entre novamente para continuar.','red');return}companyId=company.id;await loadUnits()});
 async function loadUnits(){let q=supabase.from('units').select('id,name,active').eq('company_id',companyId).eq('active',true).order('name');if(!isCompanyOwner){const {data:ua,error:uae}=await supabase.from('user_unit_access').select('unit_id').eq('company_id',companyId).eq('user_id',session.user.id);if(uae){show('authView');status('authStatus','Erro ao carregar unidades autorizadas: '+uae.message,'red');return}const ids=(ua||[]).map(x=>x.unit_id);q=ids.length?q.in('id',ids):q.eq('id','00000000-0000-0000-0000-000000000000')}const {data,error}=await q;if(error){show('authView');status('authStatus','Erro ao carregar unidades: '+error.message,'red');return}units=data||[];if(!units.length){show('setupView');status('setupStatus','Sua empresa não possui unidade ativa.');return}unitId=units[0].id;renderUnitSelect();$('userLabel').textContent=session.user.email||'';show('appView');await render()}
-function renderUnitSelect(){$('unitSelect').innerHTML=units.map(u=>`<option value="${u.id}">${safe(u.name)}</option>`).join('');$('unitSelect').value=unitId}
+function renderUnitSelect(){$('unitSelect').innerHTML=units.map(u=>`<option value="${u.id}">${safe(u.name)}</option>`).join('');$('unitSelect').value=unitId;window.dispatchEvent(new Event('gp-units-loaded'))}
 async function logSecurityEvent(eventType,details={}){if(!session||!companyId)return;const {error}=await supabase.from('security_events').insert({company_id:companyId,unit_id:unitId||null,actor_id:session.user.id,event_type:eventType,details});if(error)console.warn('Registro de segurança não gravado:',error.message)}
 $('unitSelect').addEventListener('change',async()=>{const previous=unitId;unitId=$('unitSelect').value;await logSecurityEvent('unit_changed',{from:previous,to:unitId});await render()});
 $('logoutBtn').addEventListener('click',logout);$('setupLogout').addEventListener('click',logout);$('platformLogoutBtn').addEventListener('click',logout);async function logout(){if(session&&companyId)await logSecurityEvent('logout',{});await supabase.auth.signOut();session=null;currentRole=null;companyId=null;units=[];show('authView');$('authForm').reset();status('authStatus','Você saiu do GestorPro.');}
@@ -2360,5 +2360,5 @@ const {data:{session:initial}}=await supabase.auth.getSession();if(initial){sess
  #app .gp-section-back{min-height:54px;font-size:17px}
 }
 </style>
-\n  <script src="./mobile-app.js" defer></script>
+\n  <script src="./mobile-app.js?v=18" defer></script>
 </body></html>

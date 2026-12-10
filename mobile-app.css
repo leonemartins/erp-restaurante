@@ -326,3 +326,38 @@
     opacity:.65;
   }
 }
+
+/* Seletor de loja em linha própria para não ser comprimido pelo título no celular */
+@media (max-width:760px) {
+  #appView.gp-mobile-mode .gp-mobile-header {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:12px !important;
+    min-height:0 !important;
+    margin-bottom:16px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-header-copy {
+    width:100% !important;
+    flex:none !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-unit-wrap {
+    display:flex !important;
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+    flex:none !important;
+    gap:6px !important;
+    font-size:14px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-unit-wrap select {
+    display:block !important;
+    width:100% !important;
+    min-height:52px !important;
+    padding:10px 14px !important;
+    font-size:16px !important;
+    line-height:1.3 !important;
+    opacity:1 !important;
+    visibility:visible !important;
+  }
+}
