@@ -57,6 +57,7 @@
     } else {
       appView.classList.remove('gp-mobile-mode');
       if (shell) shell.classList.remove('is-active');
+      if (featureBar) featureBar.style.display = 'none';
       if (app) app.style.display = '';
     }
   }
