@@ -44,7 +44,7 @@
     shell.className = 'gp-mobile-shell';
     shell.setAttribute('aria-label', 'Navegação do aplicativo GestorPro');
     shell.innerHTML =
-      '<div class="gp-mobile-header"><div><div class="gp-mobile-brand">GESTORPRO · ERP RESTAURANTE</div><div class="gp-mobile-heading" id="gpMobileHeading">Início</div></div></div>' +
+      '<div class="gp-mobile-header"><div class="gp-mobile-header-copy"><div class="gp-mobile-brand">GESTORPRO · ERP RESTAURANTE</div><div class="gp-mobile-heading" id="gpMobileHeading">Início</div></div><label class="gp-mobile-unit-wrap" aria-label="Alterar unidade"><span>Unidade</span><select id="gpMobileUnitSelect" aria-label="Selecionar unidade"></select></label></div>' +
       '<div class="gp-mobile-subtitle" id="gpMobileSubtitle">Selecione um módulo para continuar.</div>' +
       '<div class="gp-mobile-card-grid" id="gpMobileGrid"></div>' +
       '<div class="gp-mobile-actions"><button type="button" class="secondary" id="gpMobileBack">← Voltar</button><button type="button" id="gpMobileHome">⌂ Início</button></div>';
@@ -55,6 +55,23 @@
     homeButton = shell.querySelector('#gpMobileHome');
     backButton.addEventListener('click', goBack);
     homeButton.addEventListener('click', showHome);
+    const mobileUnit = shell.querySelector('#gpMobileUnitSelect');
+    mobileUnit.addEventListener('change', () => {
+      const desktopUnit = document.getElementById('unitSelect');
+      if (!desktopUnit || !mobileUnit.value) return;
+      desktopUnit.value = mobileUnit.value;
+      desktopUnit.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    syncMobileUnitSelect();
+  }
+  function syncMobileUnitSelect() {
+    if (!shell) return;
+    const mobileUnit = shell.querySelector('#gpMobileUnitSelect');
+    const desktopUnit = document.getElementById('unitSelect');
+    if (!mobileUnit || !desktopUnit) return;
+    mobileUnit.innerHTML = desktopUnit.innerHTML;
+    mobileUnit.value = desktopUnit.value;
+    mobileUnit.disabled = desktopUnit.options.length <= 1;
   }
   function setMobileMode(enabled) {
     if (!appView) return;
