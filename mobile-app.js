@@ -9,7 +9,7 @@
   if (!appView || !app || !nav) return;
 
   const tabSelector = '[data-tab],[data-stock-tab],[data-purchase-tab],[data-cost-tab],[data-hr-tab],[data-maint-tab]';
-  let shell, heading, grid, backButton, homeButton;
+  let shell, heading, grid, backButton, homeButton, featureBar;
   let activeModule = null;
   let moduleCards = [];
   let screen = 'home';
@@ -26,6 +26,12 @@
   }
   function makeShell() {
     if (shell) return;
+    featureBar = document.createElement('div');
+    featureBar.className = 'gp-mobile-feature-bar';
+    featureBar.innerHTML = '<button type="button" class="secondary" id="gpFeatureBack">← Voltar</button><strong id="gpFeatureTitle">GestorPro</strong><button type="button" id="gpFeatureHome">⌂ Início</button>';
+    app.prepend(featureBar);
+    featureBar.querySelector('#gpFeatureBack').addEventListener('click', goBack);
+    featureBar.querySelector('#gpFeatureHome').addEventListener('click', showHome);
     shell = document.createElement('section');
     shell.className = 'gp-mobile-shell';
     shell.setAttribute('aria-label', 'Navegação do aplicativo GestorPro');
@@ -80,6 +86,7 @@
     if (app) app.style.display = 'none';
   }
   function showHome() {
+    if (featureBar) featureBar.style.display = 'none';
     generation++;
     activeModule = null;
     moduleCards = [];
@@ -109,6 +116,7 @@
       screen = 'feature';
       shell.classList.remove('is-active');
       app.style.display = '';
+      if (featureBar) { featureBar.style.display = 'flex'; featureBar.querySelector('#gpFeatureTitle').textContent = module.label; }
     }
   }
   function openModule(module) {
@@ -151,11 +159,13 @@
     screen = 'feature';
     shell.classList.remove('is-active');
     app.style.display = '';
+    if (featureBar) { featureBar.style.display = 'flex'; featureBar.querySelector('#gpFeatureTitle').textContent = activeModule ? activeModule.label : 'GestorPro'; }
     const title = document.getElementById('topTitle');
     if (title && activeModule) title.textContent = activeModule.label + ' · ' + button.textContent.trim();
   }
   function goBack() {
     if (screen === 'feature' && activeModule && moduleCards.length) {
+      if (featureBar) featureBar.style.display = 'none';
       screen = 'submodules';
       renderCards(moduleCards, activeModule.label, 'Selecione uma área deste módulo.');
       return;
