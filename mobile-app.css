@@ -456,3 +456,90 @@
     padding:10px 0 max(8px,env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Mobile refinement: visible store picker and more balanced typography */
+@media (max-width:760px) {
+  #appView.gp-mobile-mode .gp-mobile-header {
+    margin:0 0 8px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-brand {
+    font-size:11px !important;
+    letter-spacing:1.2px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-heading {
+    font-size:30px !important;
+    line-height:1.12 !important;
+    margin:5px 0 8px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-unit-panel {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    gap:5px !important;
+    margin:0 0 12px !important;
+    padding:10px 12px !important;
+    border:1px solid var(--line) !important;
+    border-radius:13px !important;
+    background:var(--card) !important;
+    box-sizing:border-box !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-unit-panel label {
+    display:block !important;
+    color:var(--muted) !important;
+    font-size:11px !important;
+    line-height:1.2 !important;
+    font-weight:800 !important;
+    letter-spacing:.7px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-unit-panel select {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:44px !important;
+    margin:0 !important;
+    padding:8px 12px !important;
+    border:1px solid var(--line) !important;
+    border-radius:9px !important;
+    background:var(--bg) !important;
+    color:var(--text) !important;
+    font-size:15px !important;
+    line-height:1.25 !important;
+    font-weight:700 !important;
+    opacity:1 !important;
+    visibility:visible !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-subtitle {
+    font-size:15px !important;
+    line-height:1.35 !important;
+    margin:0 0 13px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-card {
+    min-height:88px !important;
+    padding:11px 12px !important;
+    column-gap:10px !important;
+    border-radius:14px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-icon {
+    width:40px !important;
+    height:40px !important;
+    min-width:40px !important;
+    min-height:40px !important;
+    font-size:22px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-card-title {
+    font-size:16px !important;
+    line-height:1.22 !important;
+    font-weight:750 !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-card-action {
+    font-size:13px !important;
+    line-height:1.2 !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-card-arrow {
+    font-size:20px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-actions button {
+    min-height:44px !important;
+    font-size:13px !important;
+  }
+}
