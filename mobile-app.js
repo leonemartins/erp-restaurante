@@ -76,10 +76,13 @@
       const name = document.createElement('span');
       name.className = 'gp-mobile-card-title';
       name.textContent = item.label;
+      const action = document.createElement('span');
+      action.className = 'gp-mobile-card-action';
+      action.textContent = item.actionLabel || 'Abrir módulo';
       const arrow = document.createElement('span');
       arrow.className = 'gp-mobile-card-arrow';
-      arrow.textContent = '›';
-      card.append(icon, name, arrow);
+      arrow.textContent = '→';
+      card.append(icon, name, action, arrow);
       card.addEventListener('click', item.onClick);
       grid.appendChild(card);
     });
