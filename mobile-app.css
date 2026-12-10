@@ -161,3 +161,11 @@
     white-space:normal !important;
   }
 }
+
+/* Mobile: não repetir o lançador de módulos dentro do Dashboard.
+   A navegação inicial já apresenta os cartões; aqui devem aparecer os indicadores gerenciais. */
+@media (max-width:760px), (max-device-width:760px) {
+  #appView.gp-mobile-mode #app .gp-module-launcher {
+    display:none !important;
+  }
+}
