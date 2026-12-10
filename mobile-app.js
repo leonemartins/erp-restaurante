@@ -29,7 +29,7 @@
     featureBar = document.createElement('div');
     featureBar.className = 'gp-mobile-feature-bar';
     featureBar.innerHTML = '<button type="button" class="secondary" id="gpFeatureBack">← Voltar</button><strong id="gpFeatureTitle">GestorPro</strong><button type="button" id="gpFeatureHome">⌂ Início</button>';
-    app.prepend(featureBar);
+    (app.closest('.main') || appView).prepend(featureBar);
     featureBar.querySelector('#gpFeatureBack').addEventListener('click', goBack);
     featureBar.querySelector('#gpFeatureHome').addEventListener('click', showHome);
     shell = document.createElement('section');
