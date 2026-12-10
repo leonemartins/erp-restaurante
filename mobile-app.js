@@ -137,22 +137,23 @@
     let debounce, finished = false;
     const finish = () => {
       if (finished || token !== generation) return;
+      if (app.textContent.includes('Carregando dados seguros da unidade')) return;
       finished = true;
       observer.disconnect();
       settleModule(module, token);
     };
     const observer = new MutationObserver(() => {
       clearTimeout(debounce);
-      debounce = setTimeout(finish, 280);
+      debounce = setTimeout(finish, 650);
     });
     observer.observe(app, { childList: true, subtree: true, characterData: true });
-    debounce = setTimeout(finish, 1200);
+    debounce = setTimeout(finish, 1500);
     setTimeout(() => {
       if (!finished && token === generation) {
         observer.disconnect();
         settleModule(module, token);
       }
-    }, 12000);
+    }, 20000);
   }
   function openFeature(button) {
     button.click();
