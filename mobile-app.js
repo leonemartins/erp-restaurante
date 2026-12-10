@@ -44,7 +44,8 @@
     shell.className = 'gp-mobile-shell';
     shell.setAttribute('aria-label', 'Navegação do aplicativo GestorPro');
     shell.innerHTML =
-      '<div class="gp-mobile-header"><div class="gp-mobile-header-copy"><div class="gp-mobile-brand">GESTORPRO · ERP RESTAURANTE</div><div class="gp-mobile-heading" id="gpMobileHeading">Início</div></div><label class="gp-mobile-unit-wrap" aria-label="Alterar unidade"><span>Unidade</span><select id="gpMobileUnitSelect" aria-label="Selecionar unidade"></select></label></div>' +
+      '<div class="gp-mobile-header"><div class="gp-mobile-header-copy"><div class="gp-mobile-brand">GESTORPRO · ERP RESTAURANTE</div><div class="gp-mobile-heading" id="gpMobileHeading">Início</div></div></div>' +
+      '<div class="gp-mobile-unit-panel" id="gpMobileUnitPanel"><label for="gpMobileUnitSelect">LOJA / UNIDADE ATUAL</label><select id="gpMobileUnitSelect" aria-label="Selecionar loja ou unidade"><option value="">Carregando unidades...</option></select></div>' +
       '<div class="gp-mobile-subtitle" id="gpMobileSubtitle">Selecione um módulo para continuar.</div>' +
       '<div class="gp-mobile-card-grid" id="gpMobileGrid"></div>' +
       '<div class="gp-mobile-actions"><button type="button" class="secondary" id="gpMobileBack">← Voltar</button><button type="button" id="gpMobileHome">⌂ Início</button></div>';
@@ -67,7 +68,9 @@
     if (desktopUnit && !desktopUnit.dataset.gpMobileSyncBound) {
       desktopUnit.dataset.gpMobileSyncBound = '1';
       desktopUnit.addEventListener('change', syncMobileUnitSelect);
-      new MutationObserver(syncMobileUnitSelect).observe(desktopUnit, { childList: true });
+      const unitObserver = new MutationObserver(syncMobileUnitSelect);
+      unitObserver.observe(desktopUnit, { childList: true, subtree: true, attributes: true });
+      document.addEventListener('gp-units-loaded', syncMobileUnitSelect);
     }
   }
   function syncMobileUnitSelect() {
@@ -75,9 +78,13 @@
     const mobileUnit = shell.querySelector('#gpMobileUnitSelect');
     const desktopUnit = document.getElementById('unitSelect');
     if (!mobileUnit || !desktopUnit) return;
+    const previous = mobileUnit.value;
     mobileUnit.innerHTML = desktopUnit.innerHTML;
-    mobileUnit.value = desktopUnit.value;
-    mobileUnit.disabled = desktopUnit.options.length <= 1;
+    if (desktopUnit.value) mobileUnit.value = desktopUnit.value;
+    else if (previous) mobileUnit.value = previous;
+    const hasUnits = desktopUnit.options.length > 0;
+    mobileUnit.disabled = !hasUnits || desktopUnit.disabled;
+    if (!hasUnits) mobileUnit.innerHTML = '<option value="">Nenhuma unidade disponível</option>';
   }
   function setMobileMode(enabled) {
     if (!appView) return;
