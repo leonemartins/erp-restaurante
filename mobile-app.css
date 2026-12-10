@@ -14,14 +14,15 @@
   #appView.gp-mobile-mode .gp-mobile-shell.is-active { display:flex; }
   .gp-mobile-header { display:flex; align-items:center; gap:12px; min-height:54px; margin-bottom:18px; }
   .gp-mobile-brand { font-size:12px; letter-spacing:2px; color:var(--gold,#c7a45b); font-weight:850; }
-  .gp-mobile-heading { font-size:22px; line-height:1.2; font-weight:850; margin:4px 0 18px; letter-spacing:-.03em; }
-  .gp-mobile-subtitle { color:var(--muted); font-size:13px; margin-top:-12px; margin-bottom:18px; }
-  .gp-mobile-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; padding-bottom:18px; }
-  .gp-mobile-card { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; min-height:132px; padding:17px 14px; border-radius:16px; border:1px solid var(--line); background:var(--card); color:var(--text); box-shadow:0 5px 16px #14243a0b; text-align:left; width:100%; white-space:normal; gap:14px; }
+  .gp-mobile-heading { font-size:clamp(32px,6.8vw,46px); line-height:1.08; font-weight:850; margin:8px 0 20px; letter-spacing:-.04em; }
+  .gp-mobile-subtitle { color:var(--muted); font-size:clamp(17px,3.4vw,22px); line-height:1.4; margin-top:-8px; margin-bottom:22px; }
+  .gp-mobile-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding-bottom:22px; }
+  .gp-mobile-card { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; min-height:clamp(190px,37.6vw,260px); padding:clamp(18px,3.5vw,25px); border-radius:20px; border:1px solid var(--line); background:var(--card); color:var(--text); box-shadow:0 5px 18px #14243a0b; text-align:left; width:100%; white-space:normal; gap:18px; }
   .gp-mobile-card:active { transform:scale(.985); }
-  .gp-mobile-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:13px; background:var(--gold-soft,#f5edda); color:#70551f; font-size:23px; }
-  .gp-mobile-card-title { font-size:15px; line-height:1.3; font-weight:800; }
-  .gp-mobile-card-arrow { color:var(--gold,#c7a45b); font-size:20px; align-self:flex-end; line-height:1; }
+  .gp-mobile-icon { display:grid; place-items:center; width:clamp(48px,8vw,58px); height:clamp(48px,8vw,58px); border-radius:16px; background:var(--gold-soft,#f5edda); color:#70551f; font-size:clamp(29px,5vw,36px); }
+  .gp-mobile-card-title { font-size:clamp(20px,4.1vw,29px); line-height:1.22; font-weight:820; letter-spacing:-.025em; }
+  .gp-mobile-card-action { color:var(--muted); font-size:clamp(15px,2.8vw,20px); line-height:1.3; }
+  .gp-mobile-card-arrow { color:var(--gold,#c7a45b); font-size:26px; align-self:flex-end; line-height:1; }
   .gp-mobile-actions { margin-top:auto; position:sticky; bottom:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px 0 max(8px,env(safe-area-inset-bottom)); background:linear-gradient(180deg,transparent,var(--bg) 24%); }
   .gp-mobile-actions button { min-height:48px; border-radius:12px; font-size:14px; font-weight:800; }
   .gp-mobile-actions .secondary { background:#e9edf3; color:#24364c; }
@@ -29,9 +30,10 @@
   html[data-theme="dark"] .gp-mobile-actions .secondary, body[data-theme="dark"] .gp-mobile-actions .secondary { background:#29394d; color:#edf2f8; }
 }
 @media (max-width:380px) {
-  #appView.gp-mobile-mode .gp-mobile-card-grid { gap:9px; }
-  #appView.gp-mobile-mode .gp-mobile-card { min-height:122px; padding:13px 11px; }
-  #appView.gp-mobile-mode .gp-mobile-card-title { font-size:14px; }
+  #appView.gp-mobile-mode .gp-mobile-card-grid { gap:10px; }
+  #appView.gp-mobile-mode .gp-mobile-card { min-height:180px; padding:15px 12px; }
+  #appView.gp-mobile-mode .gp-mobile-card-title { font-size:clamp(18px,5vw,21px); }
+  #appView.gp-mobile-mode .gp-mobile-card-action { font-size:14px; }
 }
 @media (max-width:760px) {
   #appView.gp-mobile-mode .gp-mobile-feature-bar { display:none; position:sticky; top:0; z-index:30; align-items:center; justify-content:space-between; gap:8px; margin:0 0 14px; padding:8px 0 12px; background:var(--bg); }
