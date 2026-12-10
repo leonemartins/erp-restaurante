@@ -20,6 +20,14 @@
       .filter(b => !b.classList.contains('hidden'))
       .map(b => ({ key: b.dataset.page, label: b.textContent.replace(/\s+/g, ' ').trim(), button: b }));
   }
+  function cleanLabel(value) {
+    return String(value || '')
+      .replace(/\s+/g, ' ')
+      .replace(/\s*(?:Abrir seção|Abrir secao|Abrir módulo|Acessar módulo)\s*[→➜›»]?\s*$/i, '')
+      .replace(/\s*[→➜›»]+\s*$/, '')
+      .replace(/^(?:[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u200D]+\s*)+/u, '')
+      .trim();
+  }
   function iconFor(label) {
     const match = label.match(/[▦♙▣🛒📦💰💵🥗🛡🔧📊🔔✓✉🔐☑⚙📋🧾🧮📈📁📝🎯🧑‍🍳👥]/u);
     return match ? match[0] : '▦';
@@ -103,11 +111,11 @@
   function settleModule(module, token) {
     if (token !== generation) return;
     const tabs = [...app.querySelectorAll(tabSelector)]
-      .filter(b => !b.classList.contains('hidden') && b.textContent.trim())
-      .filter((b, i, a) => a.findIndex(x => x.textContent.trim() === b.textContent.trim()) === i);
+      .filter(b => !b.classList.contains('hidden') && cleanLabel(b.textContent))
+      .filter((b, i, a) => a.findIndex(x => cleanLabel(x.textContent) === cleanLabel(b.textContent)) === i);
     if (tabs.length > 0) {
       moduleCards = tabs.map(button => ({
-        label: button.textContent.replace(/\s+/g, ' ').trim(),
+        label: cleanLabel(button.textContent),
         icon: iconFor(button.textContent),
         onClick: () => openFeature(button)
       }));
