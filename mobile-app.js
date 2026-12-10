@@ -63,6 +63,12 @@
       desktopUnit.dispatchEvent(new Event('change', { bubbles: true }));
     });
     syncMobileUnitSelect();
+    const desktopUnit = document.getElementById('unitSelect');
+    if (desktopUnit && !desktopUnit.dataset.gpMobileSyncBound) {
+      desktopUnit.dataset.gpMobileSyncBound = '1';
+      desktopUnit.addEventListener('change', syncMobileUnitSelect);
+      new MutationObserver(syncMobileUnitSelect).observe(desktopUnit, { childList: true });
+    }
   }
   function syncMobileUnitSelect() {
     if (!shell) return;
