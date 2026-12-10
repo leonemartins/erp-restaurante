@@ -270,3 +270,17 @@
     line-height:1.25 !important;
   }
 }
+
+/* Mobile: manter somente a navegação superior Voltar/Início */
+@media (max-width:760px) {
+  #appView.gp-mobile-mode .gp-mobile-nav {
+    display:none !important;
+  }
+  #appView.gp-mobile-mode .main,
+  #appView.gp-mobile-mode .main > .content {
+    padding-bottom:0 !important;
+  }
+  #appView.gp-mobile-mode #app {
+    padding-bottom:24px !important;
+  }
+}
