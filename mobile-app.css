@@ -543,3 +543,102 @@
     font-size:13px !important;
   }
 }
+
+
+/* GestorPro — padrão médio unificado para todas as telas mobile */
+@media (max-width:760px) {
+  #appView.gp-mobile-mode #app,
+  #appView.gp-mobile-mode #app * {
+    font-size: inherit;
+  }
+  #appView.gp-mobile-mode #app {
+    font-size:15px !important;
+  }
+  #appView.gp-mobile-mode #app .gp-module-card-grid,
+  #appView.gp-mobile-mode #app .gp-hr-tab-grid,
+  #appView.gp-mobile-mode #app .gp-eval-section-grid,
+  #appView.gp-mobile-mode #app .gp-section-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+  }
+  #appView.gp-mobile-mode #app .gp-module-card,
+  #appView.gp-mobile-mode #app .gp-hr-tab-card,
+  #appView.gp-mobile-mode #app .gp-eval-section-card,
+  #appView.gp-mobile-mode #app .gp-section-card {
+    min-height:132px !important;
+    padding:13px !important;
+    gap:9px !important;
+    border-radius:15px !important;
+  }
+  #appView.gp-mobile-mode #app .gp-module-card-icon,
+  #appView.gp-mobile-mode #app .gp-hr-tab-icon,
+  #appView.gp-mobile-mode #app .gp-eval-section-icon {
+    width:42px !important;
+    height:42px !important;
+    min-width:42px !important;
+    min-height:42px !important;
+    font-size:24px !important;
+    border-radius:12px !important;
+  }
+  #appView.gp-mobile-mode #app .gp-module-card-title,
+  #appView.gp-mobile-mode #app .gp-hr-tab-label,
+  #appView.gp-mobile-mode #app .gp-eval-section-title {
+    font-size:16px !important;
+    line-height:1.25 !important;
+    font-weight:750 !important;
+  }
+  #appView.gp-mobile-mode #app .gp-module-card-hint,
+  #appView.gp-mobile-mode #app .gp-hr-tab-hint,
+  #appView.gp-mobile-mode #app .gp-eval-section-hint {
+    font-size:13px !important;
+    line-height:1.3 !important;
+  }
+  #appView.gp-mobile-mode #app .toolbar button,
+  #appView.gp-mobile-mode #app [data-tab],
+  #appView.gp-mobile-mode #app [data-stock-tab],
+  #appView.gp-mobile-mode #app [data-purchase-tab],
+  #appView.gp-mobile-mode #app [data-cost-tab],
+  #appView.gp-mobile-mode #app [data-hr-tab],
+  #appView.gp-mobile-mode #app [data-maint-tab] {
+    min-height:58px !important;
+    padding:10px 11px !important;
+    font-size:14px !important;
+    line-height:1.25 !important;
+    border-radius:12px !important;
+  }
+  #appView.gp-mobile-mode #app .card,
+  #appView.gp-mobile-mode #app .kpi {
+    padding:14px !important;
+    border-radius:13px !important;
+  }
+  #appView.gp-mobile-mode #app h1 { font-size:23px !important; line-height:1.2 !important; }
+  #appView.gp-mobile-mode #app h2 { font-size:19px !important; line-height:1.25 !important; }
+  #appView.gp-mobile-mode #app h3 { font-size:16px !important; line-height:1.3 !important; }
+  #appView.gp-mobile-mode #app p,
+  #appView.gp-mobile-mode #app label,
+  #appView.gp-mobile-mode #app td,
+  #appView.gp-mobile-mode #app th,
+  #appView.gp-mobile-mode #app input,
+  #appView.gp-mobile-mode #app select,
+  #appView.gp-mobile-mode #app textarea {
+    font-size:14px !important;
+    line-height:1.35 !important;
+  }
+  #appView.gp-mobile-mode #app input,
+  #appView.gp-mobile-mode #app select,
+  #appView.gp-mobile-mode #app textarea {
+    min-height:42px !important;
+    padding:9px 11px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-card-grid {
+    grid-template-columns:1fr !important;
+    gap:9px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-card {
+    min-height:84px !important;
+    padding:11px 12px !important;
+    border-radius:13px !important;
+  }
+  #appView.gp-mobile-mode .gp-mobile-card-title { font-size:16px !important; }
+  #appView.gp-mobile-mode .gp-mobile-card-action { font-size:13px !important; }
+}
